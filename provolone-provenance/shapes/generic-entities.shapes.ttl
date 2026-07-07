@@ -1,0 +1,16 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/1999/02/22-rdf-schema#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmdig: <http://www.ics.forth.gr/isl/CRMdig/> .
+@prefix crmpe: <http://parthenos.d4science.org/CRMext/CRMpe.rdfs/> .
+@prefix provolone: <https://vocabulary.swissartresearch.net/provolone/shapes/> .
+
+# Generic entity shapes (Layer 1)
+#
+# Place NodeShapes for:
+#   - Project          → crmpe:PE35_Project        (JSON-LD type: Project)
+#   - DigitalObject    → crmdig:D1_Digital_Object  (JSON-LD type: DigitalObject)
+#   - Software         → crmdig:D14_Software       (JSON-LD type: Software)
+#   - Service          → (project-specific class or DigitalObject specialisation)
+#
+# See references/validation.md for field expectations per ORDEA recipes.

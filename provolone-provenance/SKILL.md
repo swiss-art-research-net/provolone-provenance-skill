@@ -1,0 +1,176 @@
+---
+name: provolone-provenance
+description: Create, serialize, and validate PROVOLONE provenance metadata for data processing and enrichment pipelines. PROVOLONE is a CIDOC-CRM / CRMdig / AAAo-based approach (NOT PROV-O) for documenting digital reading pipelines, individual pipeline steps (labelling, model training, prediction, data transformation, data analysis), and the semantics of machine-generated annotations (classifications, similarities, segmentations, geo-references, colour-scheme extractions). Use this skill whenever the user mentions PROVOLONE, provenance for ML or data pipelines, digital reading, CRMdig provenance, annotation provenance, ZE17, ZE14, or wants to document a pipeline run, training step, prediction, transformation, or enrichment in CIDOC-CRM-compatible RDF — even if they don't explicitly say "PROVOLONE".
+license: TBD
+compatibility: Requires Python 3.10+ and network access for SHACL validation (pip install -r scripts/requirements.txt). Compatible with Agent Skills clients including Claude Code, OpenCode, and Cursor.
+metadata:
+  author: SARI / University of Zurich
+  version: "0.1.0"
+  project: ARDEAH
+---
+
+# PROVOLONE Provenance Metadata
+
+This skill helps document data processing and enrichment pipelines using the **PROVOLONE** approach: a CIDOC-CRM-based way of modelling digital provenance developed by SARI as part of the ORDEA report.
+
+PROVOLONE is **not** PROV-O. It is built on:
+- **CIDOC-CRM** — `E*` classes (E13 Attribute Assignment, E54 Dimension, E55 Type, …)
+- **CRMdig** — `D7 Digital Machine Event`, `D14 Software`, `D1 Digital Object`, …
+- **AAAo** — `ZE17 Digital Reading`, `ZE4 Classificatory Status`, `ZE12 Referential Status`, `ZE14 Similarity Status`, `ZE60 Event Locative Status`, …
+
+If the user is working in PROV-O, OCDM, or WADM, **stop and confirm** before continuing — those are different modelling approaches and this skill does not apply.
+
+Primary references for the approach itself:
+- Modelling rationale: <https://docs.swissartresearch.net/ordea-report/3_sem_modelling/>
+- Recipes (JSON-LD examples): <https://docs.swissartresearch.net/ordea-report/4_provolone_recipes/>
+
+<!-- TODO (skill author): if your team maintains a fork / extension of PROVOLONE, link it here -->
+
+---
+
+## When to use this skill
+
+Use when the task involves any of:
+
+- Documenting a full data processing / enrichment pipeline
+- Documenting a single pipeline step (labelling, training, prediction, transformation, analysis)
+- Modelling the **semantic output** of a step (image classification, similarity, segmentation, geo-referencing, colour-scheme extraction, …)
+- Producing JSON-LD or RDF (Turtle/TriG) conforming to PROVOLONE conventions
+- Validating existing provenance metadata against PROVOLONE SHACL shapes
+
+Do NOT use when:
+- The user is using PROV-O, OCDM, WADM, or RO-Crate alone
+- The task is generic CIDOC-CRM modelling unrelated to pipelines
+- The task is data cleaning / pipeline execution itself (not its documentation)
+
+---
+
+## Conceptual model — read before generating anything
+
+PROVOLONE organises provenance into **three layers**. Understanding which layer the user's task touches determines which template to apply.
+
+### Layer 1 — Generic entities (the "things")
+`Project`, `DigitalObject`, `Software`, `Service`. These are reused across steps and pipelines.
+
+### Layer 2 — Pipeline steps (the "events")
+Every step is one of:
+
+- **`crmdig:D7 Digital Machine Event`** — a digital process that produces new or derivative data but makes **no propositional claim** about the input (e.g., format conversion, file download, RDF serialization).
+- **`aaao:ZE17 Digital Reading`** — a digital process that **produces propositions** about the content of an input (e.g., classification, similarity computation, segmentation, geo-referencing).
+
+Steps in a pipeline are linked via dependency properties so the chain can be reconstructed.
+
+> **Key decision rule:** if the step's output makes a claim *about* the input (e.g., "this image is a landscape"), it is `ZE17`. If it merely transforms or moves data without claiming anything about its content, it is `D7`.
+
+<!-- TODO (skill author): add any project-specific rule-of-thumb cases that come up repeatedly -->
+
+### Layer 3 — Semantics of predictions (the "propositional statuses")
+The propositional output of a `ZE17` step is modelled as an institutional fact:
+- `ZE4 Classificatory Status` — class labels assigned to an object
+- `ZE12 Referential Status` — what a segment refers to / represents / depicts
+- `ZE14 Similarity Status` — similarity between pairs of objects
+- `ZE60 Event Locative Status` — location ascribed to an event (e.g., place of creation)
+
+Confidence scores attach to these statuses via `E54 Dimension` + `E58 Measurement Unit`.
+
+---
+
+## Core workflow
+
+Follow these phases in order. Do not skip ahead.
+
+### Phase 1 — Capture intent
+Open **`references/capture-intent.md`** and work through the pipeline provenance questionnaire.
+
+1. **Look first** for a filled questionnaire in the user's project (e.g. `provenance/pipeline_provenance_questionnaire.md`). If present, extract answers — do not re-ask what is already documented.
+2. **If none exists**, use the template in `capture-intent.md` to gather (or infer from the repo) project context, step list, per-step inputs/outputs, software, actors, and prediction scope.
+3. **Map each step** to a PROVOLONE type and event class (`D7` vs `ZE17`) before proceeding.
+4. Confirm the [Phase 1 checklist](references/capture-intent.md#phase-1-checklist) is complete.
+
+A filled example is in **`examples/grp-image-classification-questionnaire.md`**.
+
+### Phase 2 — Create the metadata
+Open **`references/creation.md`** and use the template(s) matching the step type and (if applicable) the propositional status. Each template lists required and optional fields with their CIDOC-CRM / CRMdig / AAAo mappings.
+
+<!-- TODO (skill author): note any field-level conventions specific to your project (e.g., required vs. optional, naming) -->
+
+### Phase 3 — Serialize / output
+Open **`references/output.md`** for:
+- JSON-LD contexts (linked.art + the PROVOLONE context)
+- URI templates for each entity type
+- Turtle / TriG patterns
+- Named graph organisation
+
+<!-- TODO (skill author): pin the exact URI namespace and base IRI patterns your project uses -->
+
+### Phase 4 — Validate
+Open **`references/validation.md`** for SHACL shapes and conformance checks. Shapes live in **`shapes/`** (split by layer; `provolone.shapes.ttl` is the entry graph). Run **`scripts/validate.py`** on the serialised RDF and report violations clearly, proposing fixes that stay within the chosen template.
+
+---
+
+## Decision tree — which reference to consult first
+
+| User's task                                          | Read first                                       |
+| ---                                                  | ---                                              |
+| Start documenting a pipeline / capture requirements  | `references/capture-intent.md`                   |
+| Document a manual annotation / labelling step        | `references/creation.md#labelling-step`          |
+| Document a model-training step                       | `references/creation.md#model-training-step`     |
+| Document a prediction / inference step               | `references/creation.md#prediction-step`         |
+| Document a format conversion or other transformation | `references/creation.md#data-transformation-step` |
+| Document a data analysis step                        | `references/creation.md#data-analysis-step`      |
+| Model an image classification result                 | `references/creation.md#image-classification`    |
+| Model an image similarity result                     | `references/creation.md#image-similarity`        |
+| Model an image segmentation result                   | `references/creation.md#image-segmentation`      |
+| Model a geo-referencing result                       | `references/creation.md#image-geo-referencing`   |
+| Model a colour-scheme extraction result              | `references/creation.md#colour-scheme-extraction` |
+| Serialize / pick output format                       | `references/output.md`                           |
+| Validate / interpret SHACL report                    | `references/validation.md`                       |
+
+If the task spans multiple step types (e.g., a full pipeline), read the relevant step sections **and** the linking-between-steps section in `references/creation.md`.
+
+---
+
+## Conventions
+
+<!-- TODO (skill author): fill these in for your project -->
+
+- **URI namespace (entities):** `<TODO>` (e.g., `https://resource.example.org/`)
+- **URI namespace (vocabulary):** `<TODO>` (e.g., `provoc:` for step-type concepts like `provoc:Labelling`, `provoc:Training`, `provoc:Prediction`, `provoc:Transformation`)
+- **JSON-LD contexts:** `https://linked.art/ns/v1/linked-art.json` + `https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld`
+- **Timestamps:** ISO 8601, attached via `begin_of_the_begin` / `end_of_the_end`
+- **Confidence scores:** numeric, modelled as `E54 Dimension` (never as strings)
+- **Step linking:** `<TODO — `has_dependency` / `P20_had_specific_purpose` / project-specific property>`
+- **Default output format:** `<TODO — JSON-LD / Turtle / TriG>`
+
+---
+
+## Anti-patterns
+
+<!-- TODO (skill author): expand with patterns observed in real reviews -->
+
+- ❌ Mixing PROV-O classes (`prov:Entity`, `prov:Activity`, `prov:Agent`) into PROVOLONE output. Use the CIDOC-CRM/CRMdig/AAAo equivalents.
+- ❌ Encoding confidence scores as strings (WADM-style). Use `E54 Dimension` with a numeric value.
+- ❌ Using `D7 Digital Machine Event` for a step that produces propositions about its input — that's a `ZE17 Digital Reading`.
+- ❌ Skipping the propositional-status layer and attaching predictions directly to the digital object. Predictions are reified as `ZE4` / `ZE12` / `ZE14` / `ZE60` instances.
+- ❌ Generating IRIs ad hoc when the project has URI templates — always check `references/output.md` first.
+- ❌ Validating against shapes the user hasn't asked about, or treating SHACL clean-conformance as proof of correctness (see note in `references/validation.md` on partial coverage).
+
+---
+
+## References (bundled with this skill)
+
+- **`references/capture-intent.md`** — Pipeline provenance questionnaire for Phase 1: project context, step inventory, per-step inputs/outputs/software/actors, prediction scope, and mapping to PROVOLONE step types and event classes.
+
+- **`references/creation.md`** — Templates and field-level guidance for all PROVOLONE models: generic entities (Project, DigitalObject, Software, Service), pipeline steps (Labelling, Model Training, Prediction, Data Transformation, Data Analysis), and propositional statuses (classification, similarity, segmentation, geo-referencing, colour-scheme). Includes the rule for choosing between `D7` and `ZE17`, and patterns for linking steps into pipelines.
+
+- **`references/output.md`** — Serialization formats (JSON-LD with linked.art + PROVOLONE context, Turtle, TriG), URI templates per entity type, named-graph conventions, and worked end-to-end examples.
+
+- **`references/validation.md`** — SHACL shapes for PROVOLONE models, target-class conventions, common conformance issues and their fixes, and guidance on partial-coverage validation (PROVOLONE shapes may not cover every field — use complementary SPARQL checks for completeness).
+
+- **`shapes/`** — Canonical SHACL shape graphs (`generic-entities`, `pipeline-steps`, `propositional-statuses`). Add NodeShapes here.
+
+- **`scripts/validate.py`** — Validates JSON-LD / Turtle / TriG against all `shapes/*.ttl` files. See `scripts/requirements.txt`.
+
+- **`examples/grp-image-classification-questionnaire.md`** — Filled pipeline provenance questionnaire (GRP image classification); reference for Phase 1.
+
+<!-- TODO (skill author): if you add more references (e.g., a project-specific `examples/` folder with full pipeline serialisations), list them here. -->

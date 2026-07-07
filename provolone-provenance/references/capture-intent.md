@@ -1,0 +1,214 @@
+# Phase 1 — Capture intent
+
+Use this questionnaire before generating any PROVOLONE metadata. It collects the facts needed for Phases 2–4.
+
+## How to use
+
+1. **Check for an existing filled questionnaire** in the user's project (e.g. `provenance/pipeline_provenance_questionnaire.md`). If one exists, read it first and extract answers — do not re-ask questions already answered.
+2. **If no questionnaire exists**, work through the sections below with the user (or infer from repo files, notebooks, and git history). Offer to save answers as `provenance/pipeline_provenance_questionnaire.md` in their project for reuse.
+3. **Resolve scope** before drilling into steps: full pipeline vs single step vs predictions only.
+4. **Map each step** to a PROVOLONE step type and event class (`D7` vs `ZE17`) using the table in [Step type mapping](#step-type-mapping).
+5. **Carry forward** the checklist at the end into Phase 2 (`creation.md`).
+
+**Worked example (filled):** [`examples/grp-image-classification-questionnaire.md`](../examples/grp-image-classification-questionnaire.md)
+
+---
+
+## 1) Document metadata
+
+- **Title** — What is the title of this pipeline documentation?
+- **Completion time** — From which file(s) can the completion time of this questionnaire be derived? (git history, export timestamps, …)
+- **Storage path** — Which repository/path stores this document?
+
+## 2) Scope and intent
+
+- **One-sentence purpose** — What is the pipeline expected to do?
+- **Coverage** — Full pipeline or a subset of steps? Which steps?
+- **Output format** — JSON-LD, Turtle, TriG, N-Quads?
+- **Validation** — Should the result be validated against SHACL shapes?
+- **IRIs** — Are entity IRIs already minted, or do they need to be generated?
+
+---
+
+## 3) Project context
+
+Maps to Layer 1 — `Project` in PROVOLONE.
+
+| Question | PROVOLONE field |
+| --- | --- |
+| Project name | `identified_by` → `Name` |
+| Project description | `referred_to_by` → `LinguisticObject` |
+| Project URL | `identified_by` → `Identifier` (classified as URL) |
+| Actors and roles | `crm:P01i_is_domain_of` → `PC14_carried_out_by` + `P14.1_in_the_role_of` |
+
+- What is the **project name**?
+- What is the **project description**?
+- What **URL** provides further context?
+- Who are the **actors** (people/institutions) and what **role** does each play?
+
+---
+
+## 4) Pipeline overview
+
+Maps to pipeline linking and step sequencing.
+
+| Question | PROVOLONE field |
+| --- | --- |
+| Pipeline name | Step `_label` / documentation title |
+| Pipeline type | Informs status class (`ZE4`, `ZE14`, …) |
+| Ordered step list | `has_dependency` chain between steps |
+| Pipeline timing | Derived from step timestamps |
+
+- What is the **pipeline name**?
+- What is the **pipeline type/category**? (e.g. image classification, similarity, segmentation)
+- From which file(s) can **pipeline-level timing** be derived?
+- What is the **ordered list of steps** in execution sequence?
+
+---
+
+## 5) Pipeline step questionnaire
+
+Repeat this block **once per step** in the pipeline. Copy the block for each step name.
+
+### Step: _{step name}_
+
+#### A. Step identity
+
+| Question | PROVOLONE field |
+| --- | --- |
+| Step name | `_label`, step IRI |
+| Step type | `classified_as` → `provoc:Labelling`, `provoc:ModelTraining`, `provoc:Prediction`, `provoc:Transformation`, … |
+| Short description | `referred_to_by` → `LinguisticObject` |
+| Event class | `DigitalReading` (`ZE17`) or `DigitalMachineEvent` (`D7`) — see [Step type mapping](#step-type-mapping) |
+
+- What is the **step name**?
+- What is the **step type**? (Labelling / ModelTraining / Prediction / DataTransformation / DataAnalysis)
+- What is the **short human-readable description**?
+
+#### B. Time and context
+
+| Question | PROVOLONE field |
+| --- | --- |
+| Start time source | `begin_of_the_begin` |
+| End time source | `end_of_the_end` |
+| Project | `part_of` → `Project` |
+| Previous steps | Inverse of `has_dependency` |
+| Next steps | `has_dependency` |
+
+- From which file(s) can this step's **start time** be derived?
+- From which file(s) can this step's **end time** be derived?
+- Which **project** does this step belong to?
+- Which **previous step(s)** must complete before this one?
+- Which **next step(s)** depend on this one?
+
+#### C. Inputs and outputs
+
+| Question | PROVOLONE field |
+| --- | --- |
+| Input objects | `input` → `DigitalObject` (or `Software` for models) |
+| Output objects | `output` → `DigitalObject` / `Software` |
+| Versions / snapshots | `identified_by`, description in `LinguisticObject` |
+| Log file | `DigitalObject` (optional) |
+
+- Which **input digital objects** are consumed?
+- For each input: **type/kind**, **contents**, **access location** (path, URL)?
+- For each input: part of a larger **dataset**?
+- For each input: specific **version/snapshot** used?
+- Which **output digital objects** are produced?
+- For each output: **type/kind**, **contents**, **access location**?
+- For each output: what guarantees **integrity/reproducibility**?
+- Is a **log file** produced?
+
+#### D. Execution resources
+
+| Question | PROVOLONE field |
+| --- | --- |
+| Software | `code` → `Software` |
+| Model artifact | `model` or `input`/`output` → `Software` |
+| Service / API / platform | `Service` or step-specific property |
+| Runtime environment | `referred_to_by` or description on step |
+
+- Which **software** executed this step? (script, notebook, library)
+- For each software: **version**, **commit hash**, or **release tag**?
+- For each software: **role** and **source location** (URL, path)?
+- Which **model artifact(s)** are used? (training input, inference model)
+- Which **service/API/platform** is used? (Roboflow, IIIF server, SPARQL API, …)
+- For each service: **type**, **endpoint**, **operator**, **role**, **version/configuration**?
+- What **runtime environment** details matter? (OS, Python version, GPU, batch size, …)
+
+#### E. Agents and responsibility
+
+| Question | PROVOLONE field |
+| --- | --- |
+| Responsible actors | `crm:P14_carried_out_by` on step (if modelled) |
+| Annotators (labelling) | Step-specific annotator field |
+| Reviewer / approver | Documentation; may inform actor roles |
+
+- Which **human/institution actors** are responsible for this step?
+- What **role** did each actor play?
+- Is there an **approver or reviewer** for this step's output?
+
+---
+
+## 6) Propositional outputs (prediction steps only)
+
+When a step produces claims *about* input content (classification, similarity, segmentation, geo-reference, colour extraction), capture one block **per prediction type** or **per batch scope**.
+
+Maps to Layer 3 — status instances (`ZE4`, `ZE12`, `ZE14`, `ZE60`).
+
+| Question | PROVOLONE field |
+| --- | --- |
+| Target object | `has_target` → `DigitalObject` |
+| Class / relation label | `classified_as` → `Type` |
+| Label URI | `Type` IRI |
+| Confidence score | `confidence` → `Dimension` (numeric `value`) |
+| Producing step | `is_produced_by` → `DigitalReading` |
+| Timestamp | `begin_of_the_begin` |
+
+- Which **status class** applies? (`ZE4` classification, `ZE14` similarity, `ZE12` referential, `ZE60` locative)
+- What is the **scope**? (all predictions, first N rows, single example)
+- Where is the **predictions file**? (CSV, parquet, RDF)
+- How are **target IRIs** resolved? (local path → resource URI, SPARQL lookup, IIIF manifest, …)
+
+---
+
+## Step type mapping
+
+Use this when filling section 5A and deciding which `creation.md` template to open.
+
+| Questionnaire step type | `provoc:` concept | Event class | Propositional output? |
+| --- | --- | --- | --- |
+| Labelling | `provoc:Labelling` | `ZE17` (`DigitalReading`) | Manual labels → often modelled as training data, not `ZE4` |
+| ModelTraining | `provoc:ModelTraining` | `ZE17` or `D7`¹ | No — produces a model artifact |
+| Prediction | `provoc:Prediction` | `ZE17` (`DigitalReading`) | Yes — `ZE4` / `ZE12` / `ZE14` / `ZE60` per task |
+| DataTransformation | `provoc:Transformation` | `D7` (`DigitalMachineEvent`) | No — format conversion, download, serialisation |
+| DataAnalysis | `provoc:Analysis` (TBD) | Usually `D7` | Depends on whether output makes content claims |
+
+¹ Model training does not assert propositions about input *content*; some projects still use `DigitalReading` when following ORDEA recipe examples. Prefer `D7` when the step only fits parameters to labelled data without generating new enrichment assertions. **When in doubt, match the ORDEA recipe for the step type.**
+
+### Pipeline type → status class
+
+| Pipeline type | Status class for predictions |
+| --- | --- |
+| Image classification | `ZE4` Classificatory Status |
+| Image similarity | `ZE14` Similarity Status |
+| Image segmentation | `ZE12` Referential Status |
+| Geo-referencing | `ZE60` Event Locative Status |
+| Colour-scheme extraction | `ZE4` or attribute assignment pattern (see ORDEA recipes) |
+
+---
+
+## Phase 1 checklist
+
+Before moving to Phase 2, confirm:
+
+- [ ] Scope is clear (full pipeline / single step / predictions only)
+- [ ] Project context is captured (section 3)
+- [ ] Step list and dependency order are documented (section 4)
+- [ ] Each in-scope step has a completed section 5 block
+- [ ] Each step has an assigned event class (`D7` vs `ZE17`)
+- [ ] Prediction steps have a section 6 block (status class, scope, target IRI strategy)
+- [ ] Output format and validation requirement are decided
+- [ ] IRI strategy is decided (existing vs to be minted)
+
+Then open **`references/creation.md`** for the matching templates.

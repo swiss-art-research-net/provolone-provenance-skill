@@ -1,0 +1,24 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/1999/02/22-rdf-schema#> .
+@prefix provolone: <https://vocabulary.swissartresearch.net/provolone/shapes/> .
+
+# PROVOLONE SHACL shapes — entry graph
+#
+# This file is the default shapes graph for scripts/validate.py.
+# Shapes are split by layer; pyshacl loads all *.ttl files in shapes/.
+#
+# Module files:
+#   - generic-entities.shapes.ttl
+#   - pipeline-steps.shapes.ttl
+#   - propositional-statuses.shapes.ttl
+#
+# Add your NodeShape definitions to the module files above,
+# or consolidate everything here if you prefer a single file.
+
+<https://vocabulary.swissartresearch.net/provolone/shapes/>
+    a owl:Ontology ;
+    rdfs:label "PROVOLONE SHACL shapes"@en ;
+    owl:imports
+        <https://vocabulary.swissartresearch.net/provolone/shapes/generic-entities> ,
+        <https://vocabulary.swissartresearch.net/provolone/shapes/pipeline-steps> ,
+        <https://vocabulary.swissartresearch.net/provolone/shapes/propositional-statuses> .
