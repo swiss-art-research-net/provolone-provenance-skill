@@ -85,12 +85,13 @@ Open **`references/capture-intent.md`** and work through the pipeline provenance
 1. **Look first** for a filled questionnaire in the user's project (e.g. `provenance/pipeline_provenance_questionnaire.md`). If present, extract answers — do not re-ask what is already documented.
 2. **If none exists**, use the template in `capture-intent.md` to gather (or infer from the repo) project context, step list, per-step inputs/outputs, software, actors, and prediction scope.
 3. **Map each step** to a PROVOLONE type and event class (`D7` vs `ZE17`) before proceeding.
-4. Confirm the [Phase 1 checklist](references/capture-intent.md#phase-1-checklist) is complete.
+4. **Find timestamp evidence and online URLs** for each step and resource using `references/timestamps-and-urls.md` (most direct source first; file mtimes only as a last resort).
+5. Confirm the [Phase 1 checklist](references/capture-intent.md#phase-1-checklist) is complete.
 
 A filled example is in **`examples/grp-image-classification-questionnaire.md`**.
 
 ### Phase 2 — Create the metadata
-Open **`references/creation.md`** and use the template(s) matching the step type and (if applicable) the propositional status. Each template lists required and optional fields with their CIDOC-CRM / CRMdig / AAAo mappings.
+Open **`references/creation.md`** and use the template(s) matching the step type and (if applicable) the propositional status. Each template lists required and optional fields with their CIDOC-CRM / CRMdig / AAAo mappings. Model time-spans and URL identifiers as in **`references/timestamps-and-urls.md`**.
 
 <!-- TODO (skill author): note any field-level conventions specific to your project (e.g., required vs. optional, naming) -->
 
@@ -123,6 +124,8 @@ Open **`references/validation.md`** for SHACL shapes and conformance checks. Sha
 | Model an image segmentation result                   | `references/creation.md#image-segmentation`      |
 | Model a geo-referencing result                       | `references/creation.md#image-geo-referencing`   |
 | Model a colour-scheme extraction result              | `references/creation.md#colour-scheme-extraction` |
+| Date a step or assertion / derive timestamps         | `references/timestamps-and-urls.md#timestamps`   |
+| Link resources online / replace local or `file://` paths | `references/timestamps-and-urls.md#online-urls-instead-of-local-files` |
 | Serialize / pick output format                       | `references/output.md`                           |
 | Validate / interpret SHACL report                    | `references/validation.md`                       |
 
@@ -137,7 +140,8 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 - **URI namespace (entities):** `<TODO>` (e.g., `https://resource.example.org/`)
 - **URI namespace (vocabulary):** `<TODO>` (e.g., `provoc:` for step-type concepts like `provoc:Labelling`, `provoc:Training`, `provoc:Prediction`, `provoc:Transformation`)
 - **JSON-LD contexts:** `https://linked.art/ns/v1/linked-art.json` + `https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld`
-- **Timestamps:** ISO 8601, attached via `begin_of_the_begin` / `end_of_the_end`
+- **Timestamps:** every step and every assertion gets a `timespan` (`P4_has_time-span` → `E52 Time-Span`, id `<parent-id>/timespan`) carrying `begin_of_the_begin` / `end_of_the_end` as full `xsd:dateTime` with timezone offset — never on the step itself. Use outer bounds when uncertain. See `references/timestamps-and-urls.md`.
+- **URLs:** resources get a URL `Identifier` (id `<node-id>/url`) alongside their relative local path, preferring PIDs and commit-pinned permalinks; `has_target` uses the authoritative Digital Object URI. No `file://` IRIs.
 - **Confidence scores:** numeric, modelled as `E54 Dimension` (never as strings)
 - **Step linking:** `<TODO — `has_dependency` / `P20_had_specific_purpose` / project-specific property>`
 - **Default output format:** `<TODO — JSON-LD / Turtle / TriG>`
@@ -152,6 +156,9 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 - ❌ Encoding confidence scores as strings (WADM-style). Use `E54 Dimension` with a numeric value.
 - ❌ Using `D7 Digital Machine Event` for a step that produces propositions about its input — that's a `ZE17 Digital Reading`.
 - ❌ Skipping the propositional-status layer and attaching predictions directly to the digital object. Predictions are reified as `ZE4` / `ZE12` / `ZE14` / `ZE60` instances.
+- ❌ Putting `begin_of_the_begin` / `end_of_the_end` directly on a step (as in the ORDEA JSON examples). Wrap them in a `timespan` node.
+- ❌ Inventing timestamp precision, omitting the timezone offset, or trusting file mtimes that were reset by a copy or clone.
+- ❌ `file://` IRIs anywhere in the output, or branch links (`/blob/main/…`) where a commit-pinned permalink or PID exists.
 - ❌ Generating IRIs ad hoc when the project has URI templates — always check `references/output.md` first.
 - ❌ Validating against shapes the user hasn't asked about, or treating SHACL clean-conformance as proof of correctness (see note in `references/validation.md` on partial coverage).
 
@@ -162,6 +169,8 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 - **`references/capture-intent.md`** — Pipeline provenance questionnaire for Phase 1: project context, step inventory, per-step inputs/outputs/software/actors, prediction scope, and mapping to PROVOLONE step types and event classes.
 
 - **`references/creation.md`** — Templates and field-level guidance for all PROVOLONE models: generic entities (Project, DigitalObject, Software, Service), pipeline steps (Labelling, Model Training, Prediction, Data Transformation, Data Analysis), and propositional statuses (classification, similarity, segmentation, geo-referencing, colour-scheme). Includes the rule for choosing between `D7` and `ZE17`, and patterns for linking steps into pipelines.
+
+- **`references/timestamps-and-urls.md`** — Modelling time-spans for steps and assertions, ranking timestamp evidence (logs → embedded metadata → elapsed time → platform → git → mtimes), outer bounds and timezones; adding URL identifiers, choosing stable URLs, resolving `has_target` to Digital Object URIs, and a checklist.
 
 - **`references/output.md`** — Serialization formats (JSON-LD with linked.art + PROVOLONE context, Turtle, TriG), URI templates per entity type, named-graph conventions, and worked end-to-end examples.
 

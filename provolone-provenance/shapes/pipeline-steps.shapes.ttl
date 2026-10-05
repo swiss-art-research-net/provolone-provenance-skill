@@ -15,7 +15,8 @@
 #     Use for non-propositional steps (download, format conversion, RDF serialisation).
 #
 # Common properties to constrain (PROVOLONE context terms):
-#   part_of, input, output, code, model, has_dependency,
-#   begin_of_the_begin, end_of_the_end, classified_as
+#   part_of, input, output, code, model, has_dependency, classified_as,
+#   timespan (crm:P4_has_time-span → crm:E52_Time-Span with P82a/P82b xsd:dateTime;
+#   never P82a/P82b directly on the step — see references/timestamps-and-urls.md)
 #
 # See references/validation.md and references/creation.md (when present).

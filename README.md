@@ -35,6 +35,7 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     ├── references/
     │   ├── capture-intent.md         # Phase 1 questionnaire
     │   ├── creation.md               # metadata templates (planned)
+    │   ├── timestamps-and-urls.md    # dating steps/assertions, online URLs
     │   ├── output.md                 # serialization conventions (planned)
     │   └── validation.md             # SHACL validation guide
     ├── shapes/                       # SHACL shapes (split by layer)

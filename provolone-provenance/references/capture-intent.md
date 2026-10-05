@@ -89,14 +89,17 @@ Repeat this block **once per step** in the pipeline. Copy the block for each ste
 
 | Question | PROVOLONE field |
 | --- | --- |
-| Start time source | `begin_of_the_begin` |
-| End time source | `end_of_the_end` |
+| Start time source | `timespan` → `begin_of_the_begin` |
+| End time source | `timespan` → `end_of_the_end` |
 | Project | `part_of` → `Project` |
 | Previous steps | Inverse of `has_dependency` |
 | Next steps | `has_dependency` |
 
 - From which file(s) can this step's **start time** be derived?
 - From which file(s) can this step's **end time** be derived?
+- For each: how was the value **derived**, and what was **assumed** (timezone, outer bound)?
+
+Rank sources as in [`timestamps-and-urls.md`](timestamps-and-urls.md#where-to-find-the-evidence): tool logs and embedded artifact metadata first, file modification times only as a last resort.
 - Which **project** does this step belong to?
 - Which **previous step(s)** must complete before this one?
 - Which **next step(s)** depend on this one?
@@ -111,11 +114,11 @@ Repeat this block **once per step** in the pipeline. Copy the block for each ste
 | Log file | `DigitalObject` (optional) |
 
 - Which **input digital objects** are consumed?
-- For each input: **type/kind**, **contents**, **access location** (path, URL)?
+- For each input: **type/kind**, **contents**, **access location** (path relative to repo root, plus a stable URL — see [choosing the URL](timestamps-and-urls.md#choosing-the-url))?
 - For each input: part of a larger **dataset**?
 - For each input: specific **version/snapshot** used?
 - Which **output digital objects** are produced?
-- For each output: **type/kind**, **contents**, **access location**?
+- For each output: **type/kind**, **contents**, **access location** (relative path + URL)?
 - For each output: what guarantees **integrity/reproducibility**?
 - Is a **log file** produced?
 
@@ -130,7 +133,7 @@ Repeat this block **once per step** in the pipeline. Copy the block for each ste
 
 - Which **software** executed this step? (script, notebook, library)
 - For each software: **version**, **commit hash**, or **release tag**?
-- For each software: **role** and **source location** (URL, path)?
+- For each software: **role** and **source location** (path, plus a PID or commit-pinned URL)?
 - Which **model artifact(s)** are used? (training input, inference model)
 - Which **service/API/platform** is used? (Roboflow, IIIF server, SPARQL API, …)
 - For each service: **type**, **endpoint**, **operator**, **role**, **version/configuration**?
@@ -163,12 +166,13 @@ Maps to Layer 3 — status instances (`ZE4`, `ZE12`, `ZE14`, `ZE60`).
 | Label URI | `Type` IRI |
 | Confidence score | `confidence` → `Dimension` (numeric `value`) |
 | Producing step | `is_produced_by` → `DigitalReading` |
-| Timestamp | `begin_of_the_begin` |
+| Timestamp | `timespan` (per item if logged, else a copy of the producing step's) |
 
 - Which **status class** applies? (`ZE4` classification, `ZE14` similarity, `ZE12` referential, `ZE60` locative)
 - What is the **scope**? (all predictions, first N rows, single example)
 - Where is the **predictions file**? (CSV, parquet, RDF)
-- How are **target IRIs** resolved? (local path → resource URI, SPARQL lookup, IIIF manifest, …)
+- Do predictions carry **per-item timestamps**?
+- How are **target IRIs** resolved to Digital Object URIs? (lookup table, SPARQL via IIIF manifest, …) Unmatched rows are skipped and reported — never `file://`. See [resolving assertion targets](timestamps-and-urls.md#resolving-assertion-targets).
 
 ---
 
@@ -207,6 +211,8 @@ Before moving to Phase 2, confirm:
 - [ ] Step list and dependency order are documented (section 4)
 - [ ] Each in-scope step has a completed section 5 block
 - [ ] Each step has an assigned event class (`D7` vs `ZE17`)
+- [ ] Each step has begin/end evidence with source and assumptions noted
+- [ ] Each resource has a relative local path and a stable URL (or is flagged as not online)
 - [ ] Prediction steps have a section 6 block (status class, scope, target IRI strategy)
 - [ ] Output format and validation requirement are decided
 - [ ] IRI strategy is decided (existing vs to be minted)

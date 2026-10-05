@@ -91,6 +91,8 @@ When validation fails:
 | `has_dependency` cardinality | Step chain not linked | Add `has_dependency` to the preceding step |
 | `part_of` missing | Step not tied to project | Link step to `Project` via `part_of` |
 | PROV-O terms present | Wrong modelling approach | Replace `prov:*` with CRM/CRMdig/AAAo equivalents |
+| `P82a`/`P82b` on a step or status | Dates placed directly on the event (ORDEA JSON style) | Wrap them in a `timespan` node — see `timestamps-and-urls.md` |
+| `file://` IRIs | Local paths used as IRIs | Use Digital Object URIs for `has_target`; add URL identifiers elsewhere |
 
 ## Partial coverage
 
@@ -102,10 +104,62 @@ Gaps to expect:
 - Shapes may not cover every optional field in the recipes.
 - Shapes cannot verify that IRIs resolve or that class labels match a project taxonomy.
 
-When shapes pass, optionally run complementary checks:
-
-- SPARQL: every `Classificatory Status` has `is_produced_by` pointing to a `DigitalReading` with `classified_as` `provoc:Prediction`.
-- SPARQL: no `prov:*` triples in the graph.
-- Manual: spot-check IRIs against project URI templates in `output.md`.
-
 Do not treat a clean SHACL report as sufficient when the user asked for semantic review — report what the shapes actually cover.
+
+## Complementary SPARQL checks
+
+Run these on the **serialised RDF** (not just the JSON-LD) when shapes pass. Each query should return no rows.
+
+```sparql
+PREFIX crm:    <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX crmdig: <http://www.ics.forth.gr/isl/CRMdig/>
+PREFIX aaao:   <https://ontology.swissartresearch.net/aaao/>
+
+# Steps and assertions without a time-span
+SELECT ?node WHERE {
+  VALUES ?class { aaao:ZE17_Digital_Reading crmdig:D7_Digital_Machine_Event
+                  aaao:ZE4_Classificatory_Status aaao:ZE12_Referential_Status
+                  aaao:ZE14_Similarity_Status aaao:ZE60_Event_Locative_Status }
+  ?node a ?class .
+  FILTER NOT EXISTS { ?node crm:P4_has_time-span ?ts }
+}
+```
+
+```sparql
+# Dates attached directly to something other than an E52 Time-Span,
+# untyped or missing a timezone, or begin after end
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?node ?problem WHERE {
+  {
+    ?node crm:P82a_begin_of_the_begin|crm:P82b_end_of_the_end ?d .
+    FILTER NOT EXISTS { ?node a crm:E52_Time-Span }
+    BIND("date not on a time-span" AS ?problem)
+  } UNION {
+    ?node crm:P82a_begin_of_the_begin|crm:P82b_end_of_the_end ?d .
+    FILTER(datatype(?d) != xsd:dateTime || tz(?d) = "")
+    BIND("not xsd:dateTime with offset" AS ?problem)
+  } UNION {
+    ?node crm:P82a_begin_of_the_begin ?b ; crm:P82b_end_of_the_end ?e .
+    FILTER(?b > ?e)
+    BIND("begin after end" AS ?problem)
+  }
+}
+```
+
+```sparql
+# file:// IRIs and PROV-O terms
+SELECT DISTINCT ?term WHERE {
+  { ?term ?p ?o } UNION { ?s ?term ?o } UNION { ?s ?p ?term }
+  FILTER(isIRI(?term) && (STRSTARTS(STR(?term), "file:")
+                          || STRSTARTS(STR(?term), "http://www.w3.org/ns/prov#")))
+}
+```
+
+Also check, outside SPARQL or by hand:
+
+- Every `Classificatory Status` has `is_produced_by` pointing to a `DigitalReading` classified as `provoc:Prediction`.
+- Step time-spans follow dependency order (e.g. training ends before prediction begins).
+- Every local `D1_Digital_Object` / `D14_Software` has a URL identifier, or is a listed exception.
+- Every URL returns HTTP 200; mark bot-protected hosts (e.g. Roboflow) for a manual browser check.
+- IRIs match the project URI templates in `output.md`.

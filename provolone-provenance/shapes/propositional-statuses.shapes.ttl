@@ -13,6 +13,7 @@
 #   - Event Locative Status  → aaao:ZE60_Event_Locative_Status
 #
 # Common properties (PROVOLONE context terms):
-#   has_target, classified_as, is_produced_by, confidence, begin_of_the_begin
+#   has_target, classified_as, is_produced_by, confidence, timespan
 #
 # Confidence must be numeric (E54 Dimension), never a string.
+# Every status needs its own timespan node; has_target must not be a file:// IRI.
