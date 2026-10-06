@@ -52,10 +52,20 @@ provolone-provenance-skill/           # repository root (docs, future CI)
 
 ## Installing the skill
 
+### With the `skills` CLI
+
+```bash
+npx skills@latest add swiss-art-research-net/provolone-provenance-skill
+```
+
+This uses the [`skills`](https://skills.sh) CLI (requires Node.js) to install the skill into the agent(s) of your choice.
+
+### Manually
+
 Clone this repository, then symlink or copy the inner `provolone-provenance/` folder into your agent's skills directory. The folder name must stay `provolone-provenance` (it must match the `name` field in `SKILL.md`).
 
 ```bash
-git clone https://github.com/<org>/provolone-provenance-skill
+git clone https://github.com/swiss-art-research-net/provolone-provenance-skill
 SKILL_SRC="$(pwd)/provolone-provenance-skill/provolone-provenance"
 ```
 
