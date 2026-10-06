@@ -30,8 +30,10 @@ The conceptual model has three layers:
 ```
 provolone-provenance-skill/           # repository root (docs, future CI)
 ├── README.md
+├── LICENSE                           # MIT
 └── provolone-provenance/             # portable skill — install this folder
     ├── SKILL.md                      # skill entry point
+    ├── LICENSE                       # copy, so installed skills carry it
     ├── references/
     │   ├── capture-intent.md         # Phase 1 questionnaire
     │   ├── creation.md               # metadata templates (planned)
@@ -96,7 +98,7 @@ This skill targets CIDOC-CRM / CRMdig / AAAo provenance for pipeline documentati
 
 ## Cross-agent compatibility — TODO
 
-- [ ] Add a SPDX license and update `license` in `SKILL.md` frontmatter
+- [x] Add a SPDX license and update `license` in `SKILL.md` frontmatter
 - [ ] Complete `references/creation.md` (metadata templates by step type)
 - [x] Complete `references/output.md` (serialization, URI templates)
 - [ ] Decide on named graphs (TriG / N-Quads) and document them in `references/output.md`
@@ -109,7 +111,7 @@ This skill targets CIDOC-CRM / CRMdig / AAAo provenance for pipeline documentati
 
 ## License
 
-TBD
+[MIT](LICENSE)
 
 ## Acknowledgements
 

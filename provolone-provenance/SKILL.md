@@ -1,7 +1,7 @@
 ---
 name: provolone-provenance
 description: Create, serialize, and validate PROVOLONE provenance metadata for data processing and enrichment pipelines. PROVOLONE is a CIDOC-CRM / CRMdig / AAAo-based approach (NOT PROV-O) for documenting digital reading pipelines, individual pipeline steps (labelling, model training, prediction, data transformation, data analysis), and the semantics of machine-generated annotations (classifications, similarities, segmentations, geo-references, colour-scheme extractions). Use this skill whenever the user mentions PROVOLONE, provenance for ML or data pipelines, digital reading, CRMdig provenance, annotation provenance, ZE17, ZE14, or wants to document a pipeline run, training step, prediction, transformation, or enrichment in CIDOC-CRM-compatible RDF — even if they don't explicitly say "PROVOLONE".
-license: TBD
+license: MIT
 compatibility: Requires Python 3.10+ and network access for SHACL validation (pip install -r scripts/requirements.txt). Compatible with Agent Skills clients including Claude Code, OpenCode, and Cursor.
 metadata:
   author: SARI / University of Zurich
