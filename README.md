@@ -36,7 +36,7 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     │   ├── capture-intent.md         # Phase 1 questionnaire
     │   ├── creation.md               # metadata templates (planned)
     │   ├── timestamps-and-urls.md    # dating steps/assertions, online URLs
-    │   ├── output.md                 # serialization conventions (planned)
+    │   ├── output.md                 # formats, contexts, URI templates
     │   └── validation.md             # SHACL validation guide
     ├── shapes/                       # SHACL shapes (split by layer)
     ├── scripts/
@@ -98,11 +98,12 @@ This skill targets CIDOC-CRM / CRMdig / AAAo provenance for pipeline documentati
 
 - [ ] Add a SPDX license and update `license` in `SKILL.md` frontmatter
 - [ ] Complete `references/creation.md` (metadata templates by step type)
-- [ ] Complete `references/output.md` (serialization, URI templates, named graphs)
+- [x] Complete `references/output.md` (serialization, URI templates)
+- [ ] Decide on named graphs (TriG / N-Quads) and document them in `references/output.md`
 - [ ] Add `skills-ref validate` to CI to check frontmatter and folder naming
 - [ ] Test skill discovery and invocation on Claude Code and OpenCode
 - [ ] Add a short description variant (≤200 chars) for Claude.ai web uploads
-- [ ] Fill in project-specific conventions in `SKILL.md` (URI namespaces, step-linking properties, default output format)
+- [ ] Fill in remaining project-specific conventions in `SKILL.md` (step-linking properties)
 - [ ] Publish to a skills registry (e.g. [skills.sh](https://skills.sh)) for one-command installs
 - [ ] Add an `install.sh` helper script for symlink-based setup across agents
 

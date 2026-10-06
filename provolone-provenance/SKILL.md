@@ -5,7 +5,7 @@ license: TBD
 compatibility: Requires Python 3.10+ and network access for SHACL validation (pip install -r scripts/requirements.txt). Compatible with Agent Skills clients including Claude Code, OpenCode, and Cursor.
 metadata:
   author: SARI / University of Zurich
-  version: "0.1.0"
+  version: "0.2.0"
   project: ARDEAH
 ---
 
@@ -97,12 +97,10 @@ Open **`references/creation.md`** and use the template(s) matching the step type
 
 ### Phase 3 — Serialize / output
 Open **`references/output.md`** for:
-- JSON-LD contexts (linked.art + the PROVOLONE context)
-- URI templates for each entity type
-- Turtle / TriG patterns
-- Named graph organisation
-
-<!-- TODO (skill author): pin the exact URI namespace and base IRI patterns your project uses -->
+- Output formats (JSON-LD default, Turtle for review, RDF/XML for delivery) and round-trip checks
+- JSON-LD contexts and their pitfalls (type-scoped ZE4 context, silently dropped undefined terms)
+- URI templates per entity type and child node, and rules for minting deterministic IDs
+- The template-plus-generator pattern for large outputs
 
 ### Phase 4 — Validate
 Open **`references/validation.md`** for SHACL shapes and conformance checks. Shapes live in **`shapes/`** (split by layer; `provolone.shapes.ttl` is the entry graph). Run **`scripts/validate.py`** on the serialised RDF and report violations clearly, proposing fixes that stay within the chosen template.
@@ -137,14 +135,14 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 
 <!-- TODO (skill author): fill these in for your project -->
 
-- **URI namespace (entities):** `<TODO>` (e.g., `https://resource.example.org/`)
-- **URI namespace (vocabulary):** `<TODO>` (e.g., `provoc:` for step-type concepts like `provoc:Labelling`, `provoc:Training`, `provoc:Prediction`, `provoc:Transformation`)
-- **JSON-LD contexts:** `https://linked.art/ns/v1/linked-art.json` + `https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld`
+- **URI namespace (entities):** a per-project base IRI bound to a prefix in the local JSON-LD context (GRP: `https://resource.swissartresearch.net/sari-image-classification/`). Ask if undecided; use `https://examples.swissartresearch.net/` for drafts. Paths follow `references/output.md#uris` (`{base}digitalreading/{slug}`, child nodes `<parent>/{role}`).
+- **URI namespace (vocabulary):** `provoc:` = `https://vocabulary.swissartresearch.net/provolone/` for step-type concepts (`provoc:Labelling`, `provoc:ModelTraining`, `provoc:Prediction`, `provoc:Transformation`)
+- **JSON-LD contexts:** `https://linked.art/ns/v1/linked-art.json` + `https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld` + a project-local context for prefixes
 - **Timestamps:** every step and every assertion gets a `timespan` (`P4_has_time-span` → `E52 Time-Span`, id `<parent-id>/timespan`) carrying `begin_of_the_begin` / `end_of_the_end` as full `xsd:dateTime` with timezone offset — never on the step itself. Use outer bounds when uncertain. See `references/timestamps-and-urls.md`.
 - **URLs:** resources get a URL `Identifier` (id `<node-id>/url`) alongside their relative local path, preferring PIDs and commit-pinned permalinks; `has_target` uses the authoritative Digital Object URI. No `file://` IRIs.
 - **Confidence scores:** numeric, modelled as `E54 Dimension` (never as strings)
 - **Step linking:** `<TODO — `has_dependency` / `P20_had_specific_purpose` / project-specific property>`
-- **Default output format:** `<TODO — JSON-LD / Turtle / TriG>`
+- **Default output format:** JSON-LD; Turtle for review; RDF/XML generated for delivery when required. No named graphs yet.
 
 ---
 
@@ -172,7 +170,7 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 
 - **`references/timestamps-and-urls.md`** — Modelling time-spans for steps and assertions, ranking timestamp evidence (logs → embedded metadata → elapsed time → platform → git → mtimes), outer bounds and timezones; adding URL identifiers, choosing stable URLs, resolving `has_target` to Digital Object URIs, and a checklist.
 
-- **`references/output.md`** — Serialization formats (JSON-LD with linked.art + PROVOLONE context, Turtle, TriG), URI templates per entity type, named-graph conventions, and worked end-to-end examples.
+- **`references/output.md`** — Output formats (JSON-LD, Turtle, RDF/XML), JSON-LD contexts and their pitfalls, URI templates per entity type and child node, ID-minting rules, the template-plus-generator pattern for large outputs, and a worked JSON-LD/Turtle example.
 
 - **`references/validation.md`** — SHACL shapes for PROVOLONE models, target-class conventions, common conformance issues and their fixes, and guidance on partial-coverage validation (PROVOLONE shapes may not cover every field — use complementary SPARQL checks for completeness).
 

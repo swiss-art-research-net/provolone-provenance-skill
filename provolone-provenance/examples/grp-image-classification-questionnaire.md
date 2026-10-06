@@ -88,7 +88,7 @@
     2. `clip_data_test/images.csv` — Updated CSV listing ~59,827 image records with IIIF URLs and digital object URIs.
 - For each input digital object: what is its type/kind, what does it contain, and where can it be accessed?
   - Answer:
-    1. `images-20231206.csv`: CSV file; columns `iiif_url`, `id` (SARI resource URI), `localIdentifier` (hash-based filename). Located at `./images-20231206.csv`. A copy of https://raw.githubusercontent.com/swiss-art-research-net/sari-iiif-clip-search/46e07f7c31487c37954165218ad70be2bfb01a89/precomputedFeatures/grp/images.csv.
+    1. `images-20231206.csv`: CSV file; columns `iiif_url`, `id` (SARI resource URI), `localIdentifier` (hash-based filename: BLAKE2b, 20-byte digest, of `iiif_url`). Located at `./images-20231206.csv`. A copy of https://raw.githubusercontent.com/swiss-art-research-net/sari-iiif-clip-search/46e07f7c31487c37954165218ad70be2bfb01a89/precomputedFeatures/grp/images.csv.
     2. `clip_data_test/images.csv`: CSV file; columns `iiif_url`, `digital_object`, `localIdentifier`. Located at `./clip_data_test/images.csv`.
 - For each input digital object: is it part of a larger dataset?
   - Answer: Both CSV files are indexes pointing to the GRP digital collection hosted by the GTA Archive at ETH Zurich.
@@ -101,7 +101,7 @@
 - For each output digital object: what is its type/kind, what does it contain, and where can it be accessed?
   - Answer: Directory of JPEG image files; each file is a digitised image from the GRP collection, downloaded at a resolution of up to 640×640 pixels. Located at `./clip_data/images/`.
 - For each output, what guarantees integrity/reproducibility?
-  - Answer: The hash-based filenames (`localIdentifier`) serve as content identifiers. The source IIIF URLs in the CSV files enable re-downloading. Note: some IIIF URLs have been renamed (see `rename-iiif/rename-alias-map.yml` for the mapping).
+  - Answer: The hash-based filenames (`localIdentifier`) identify each image by its source: `sari-iiif-clip-search` computes them as BLAKE2b (20-byte digest) of the IIIF URL string, not of the image content, so they don't verify file integrity and change if a URL is renamed. The source IIIF URLs in the CSV files enable re-downloading. Note: some IIIF URLs have been renamed (see `rename-iiif/rename-alias-map.yml` for the mapping).
 - Is a log file produced?
   - Answer: Yes, `clip_data_test/log.txt` records download errors (HTTP 404/403 responses and retries exhausted).
 
