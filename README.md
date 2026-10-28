@@ -36,6 +36,7 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     ├── LICENSE                       # copy, so installed skills carry it
     ├── references/
     │   ├── capture-intent.md         # Phase 1 questionnaire
+    │   ├── vocabulary.md             # SARI vocabulary lookup table (generated)
     │   ├── creation.md               # metadata templates (planned)
     │   ├── timestamps-and-urls.md    # dating steps/assertions, online URLs
     │   ├── output.md                 # formats, contexts, URI templates
@@ -43,6 +44,7 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     ├── shapes/                       # SHACL shapes (split by layer)
     ├── scripts/
     │   ├── validate.py               # CLI validator
+    │   ├── fetch_vocabulary.py       # builds vocabulary lookup tables
     │   └── requirements.txt
     └── examples/
         └── grp-image-classification-questionnaire.md
@@ -86,6 +88,34 @@ python scripts/validate.py path/to/metadata.jsonld
 
 The script loads all `shapes/*.ttl` files and reports SHACL violations. See `provolone-provenance/references/validation.md` for shape organisation, required ontologies, and interpretation of results.
 
+## Vocabularies
+
+Concept IRIs (step types, task types, score types, class labels, service types) come from the [SARI PROVOLONE vocabulary](https://vocabulary.swissartresearch.net/provolone) by default. The skill bundles all of its concepts in `references/vocabulary.md`, and agents are told never to invent concept IRIs.
+
+### Using your own vocabularies
+
+At the start of Phase 1, the agent asks whether you have your own vocabularies, which slots they cover, and where they live. For vocabularies on a SPARQL endpoint, in a SKOS file, or in a CSV, it builds a lookup table in your project (not in the skill folder), for example:
+
+```bash
+python scripts/fetch_vocabulary.py --endpoint <sparql-url> --scheme <scheme-iri> \
+  --role "Class labels for ZE4" --output <project>/provenance/vocabularies/<name>.md
+```
+
+Run `python scripts/fetch_vocabulary.py --help` for the file and CSV options.
+
+## Maintaining the skill
+
+The SARI vocabulary changes over time. To refresh the bundled table from the [SPARQL endpoint](https://vocabulary.swissartresearch.net/sparql):
+
+```bash
+cd provolone-provenance
+python scripts/fetch_vocabulary.py           # regenerate references/vocabulary.md
+python scripts/fetch_vocabulary.py --check   # exit 1 if the table is out of date
+python scripts/fetch_vocabulary.py --lint    # report provoc: IRIs in the skill that the vocabulary lacks
+```
+
+Review the diff before committing. A new top concept in the vocabulary appears as "Unmapped" until its PROVOLONE role is added to `SARI_ROLES` in the script. Fetching uses only the Python standard library; `--file` input needs `rdflib`.
+
 ## External references
 
 - Modelling rationale: [ORDEA report §3](https://docs.swissartresearch.net/ordea-report/3_sem_modelling/)
@@ -108,6 +138,16 @@ This skill targets CIDOC-CRM / CRMdig / AAAo provenance for pipeline documentati
 - [ ] Fill in remaining project-specific conventions in `SKILL.md` (step-linking properties)
 - [ ] Publish to a skills registry (e.g. [skills.sh](https://skills.sh)) for one-command installs
 - [ ] Add an `install.sh` helper script for symlink-based setup across agents
+
+## Vocabulary integration — TODO
+
+- [ ] Decide on a data analysis concept: add it to the SARI vocabulary or drop the step type (`--lint` flags `provoc:Analysis` until then)
+- [ ] Add a scheduled CI job running `fetch_vocabulary.py --check --lint`
+- [ ] Generate an `sh:in` constraint (warning severity) on step types from the vocabulary
+- [ ] Fix upstream vocabulary data on the [SPARQL endpoint](https://vocabulary.swissartresearch.net/sparql), then regenerate `references/vocabulary.md`:
+  - [ ] Add a `skos:prefLabel` to the concept scheme (the generated table is currently titled just "provolone")
+  - [ ] Store `skos:exactMatch` / `skos:closeMatch` values as IRIs, not language-tagged strings
+  - [ ] Remove the stray `"` at the end of the Prediction definition
 
 ## License
 

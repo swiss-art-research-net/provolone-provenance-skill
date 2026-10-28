@@ -20,6 +20,20 @@
 - Is this document covering a full pipeline or only a subset of steps?
   - Answer: Full pipeline, from data collection through annotation, model training, and batch prediction on the full dataset.
 
+### 2.3 Vocabularies
+- Do you have your own vocabularies, taxonomies, or tagsets to use?
+  - Answer: No separate vocabulary. The GRP classification taxonomy is published in the SARI PROVOLONE vocabulary as "GRP image classification taxonomy".
+- Which vocabulary supplies each slot?
+  - Answer:
+
+    | Slot | Vocabulary | Lookup table |
+    | --- | --- | --- |
+    | Step types | SARI PROVOLONE (Labelling, Training, Prediction, Transformation) | skill `references/vocabulary.md` |
+    | Task types | SARI PROVOLONE (Image Classification) | skill `references/vocabulary.md` |
+    | Score types | SARI PROVOLONE (Confidence score) | skill `references/vocabulary.md` |
+    | Class labels | SARI PROVOLONE, GRP image classification taxonomy (8 classes, matching the model's class names) | skill `references/vocabulary.md` |
+    | Service types | None: the SARI vocabulary has no concept for an annotation platform such as Roboflow. Ask before classifying the service. | — |
+
 ---
 
 ## 3) Project context

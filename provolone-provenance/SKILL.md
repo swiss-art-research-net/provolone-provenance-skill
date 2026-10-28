@@ -84,9 +84,10 @@ Open **`references/capture-intent.md`** and work through the pipeline provenance
 
 1. **Look first** for a filled questionnaire in the user's project (e.g. `provenance/pipeline_provenance_questionnaire.md`). If present, extract answers — do not re-ask what is already documented.
 2. **If none exists**, use the template in `capture-intent.md` to gather (or infer from the repo) project context, step list, per-step inputs/outputs, software, actors, and prediction scope.
-3. **Map each step** to a PROVOLONE type and event class (`D7` vs `ZE17`) before proceeding.
-4. **Find timestamp evidence and online URLs** for each step and resource using `references/timestamps-and-urls.md` (most direct source first; file mtimes only as a last resort).
-5. Confirm the [Phase 1 checklist](references/capture-intent.md#phase-1-checklist) is complete.
+3. **Ask about the user's own vocabularies** (questionnaire section 3) unless the questionnaire already answers it. Decide, for each slot (step types, task types, score types, class labels, service types), which vocabulary supplies its IRIs.
+4. **Map each step** to a PROVOLONE type and event class (`D7` vs `ZE17`) before proceeding.
+5. **Find timestamp evidence and online URLs** for each step and resource using `references/timestamps-and-urls.md` (most direct source first; file mtimes only as a last resort).
+6. Confirm the [Phase 1 checklist](references/capture-intent.md#phase-1-checklist) is complete.
 
 A filled example is in **`examples/grp-image-classification-questionnaire.md`**.
 
@@ -112,6 +113,7 @@ Open **`references/validation.md`** for SHACL shapes and conformance checks. Sha
 | User's task                                          | Read first                                       |
 | ---                                                  | ---                                              |
 | Start documenting a pipeline / capture requirements  | `references/capture-intent.md`                   |
+| Pick a step type, task, score type, or class label   | `references/vocabulary.md` (or the user's vocabulary table) |
 | Document a manual annotation / labelling step        | `references/creation.md#labelling-step`          |
 | Document a model-training step                       | `references/creation.md#model-training-step`     |
 | Document a prediction / inference step               | `references/creation.md#prediction-step`         |
@@ -136,7 +138,8 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 <!-- TODO (skill author): fill these in for your project -->
 
 - **URI namespace (entities):** a per-project base IRI bound to a prefix in the local JSON-LD context (GRP: `https://resource.swissartresearch.net/sari-image-classification/`). Ask if undecided; use `https://examples.swissartresearch.net/` for drafts. Paths follow `references/output.md#uris` (`{base}digitalreading/{slug}`, child nodes `<parent>/{role}`).
-- **URI namespace (vocabulary):** `provoc:` = `https://vocabulary.swissartresearch.net/provolone/` for step-type concepts (`provoc:Labelling`, `provoc:ModelTraining`, `provoc:Prediction`, `provoc:Transformation`)
+- **URI namespace (vocabulary):** `provoc:` = `https://vocabulary.swissartresearch.net/provolone/` (SARI PROVOLONE vocabulary; all concepts are listed in `references/vocabulary.md`)
+- **Concept IRIs:** for each slot, use (1) the user's vocabulary if it covers that slot, else (2) the SARI vocabulary, else (3) ask the user. Never invent concept IRIs.
 - **JSON-LD contexts:** `https://linked.art/ns/v1/linked-art.json` + `https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld` + a project-local context for prefixes
 - **Timestamps:** every step and every assertion gets a `timespan` (`P4_has_time-span` → `E52 Time-Span`, id `<parent-id>/timespan`) carrying `begin_of_the_begin` / `end_of_the_end` as full `xsd:dateTime` with timezone offset — never on the step itself. Use outer bounds when uncertain. See `references/timestamps-and-urls.md`.
 - **URLs:** resources get a URL `Identifier` (id `<node-id>/url`) alongside their relative local path, preferring PIDs and commit-pinned permalinks; `has_target` uses the authoritative Digital Object URI. No `file://` IRIs.
@@ -158,13 +161,16 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 - ❌ Inventing timestamp precision, omitting the timezone offset, or trusting file mtimes that were reset by a copy or clone.
 - ❌ `file://` IRIs anywhere in the output, or branch links (`/blob/main/…`) where a commit-pinned permalink or PID exists.
 - ❌ Generating IRIs ad hoc when the project has URI templates — always check `references/output.md` first.
+- ❌ Inventing concept IRIs, e.g. deriving a `ModelTraining` concept from a step name when the vocabulary has `Training`. Use only IRIs from `references/vocabulary.md` or the user's vocabulary tables; taxonomy terms use opaque identifiers and cannot be inferred from labels.
 - ❌ Validating against shapes the user hasn't asked about, or treating SHACL clean-conformance as proof of correctness (see note in `references/validation.md` on partial coverage).
 
 ---
 
 ## References (bundled with this skill)
 
-- **`references/capture-intent.md`** — Pipeline provenance questionnaire for Phase 1: project context, step inventory, per-step inputs/outputs/software/actors, prediction scope, and mapping to PROVOLONE step types and event classes.
+- **`references/capture-intent.md`** — Pipeline provenance questionnaire for Phase 1: project context, vocabularies, step inventory, per-step inputs/outputs/software/actors, prediction scope, and mapping to PROVOLONE step types and event classes.
+
+- **`references/vocabulary.md`** — Every concept in the SARI PROVOLONE vocabulary (step types, tasks, score types, services, taxonomies) with its IRI and where it is used. Generated from the SPARQL endpoint by `scripts/fetch_vocabulary.py`; do not edit by hand.
 
 - **`references/creation.md`** — Templates and field-level guidance for all PROVOLONE models: generic entities (Project, DigitalObject, Software, Service), pipeline steps (Labelling, Model Training, Prediction, Data Transformation, Data Analysis), and propositional statuses (classification, similarity, segmentation, geo-referencing, colour-scheme). Includes the rule for choosing between `D7` and `ZE17`, and patterns for linking steps into pipelines.
 
@@ -177,6 +183,8 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 - **`shapes/`** — Canonical SHACL shape graphs (`generic-entities`, `pipeline-steps`, `propositional-statuses`). Add NodeShapes here.
 
 - **`scripts/validate.py`** — Validates JSON-LD / Turtle / TriG against all `shapes/*.ttl` files. See `scripts/requirements.txt`.
+
+- **`scripts/fetch_vocabulary.py`** — Builds a vocabulary lookup table from a SPARQL endpoint, SKOS file, or CSV. Use it to create tables for the user's own vocabularies (written to their project, not this folder).
 
 - **`examples/grp-image-classification-questionnaire.md`** — Filled pipeline provenance questionnaire (GRP image classification); reference for Phase 1.
 

@@ -7,8 +7,9 @@ Use this questionnaire before generating any PROVOLONE metadata. It collects the
 1. **Check for an existing filled questionnaire** in the user's project (e.g. `provenance/pipeline_provenance_questionnaire.md`). If one exists, read it first and extract answers — do not re-ask questions already answered.
 2. **If no questionnaire exists**, work through the sections below with the user (or infer from repo files, notebooks, and git history). Offer to save answers as `provenance/pipeline_provenance_questionnaire.md` in their project for reuse.
 3. **Resolve scope** before drilling into steps: full pipeline vs single step vs predictions only.
-4. **Map each step** to a PROVOLONE step type and event class (`D7` vs `ZE17`) using the table in [Step type mapping](#step-type-mapping).
-5. **Carry forward** the checklist at the end into Phase 2 (`creation.md`).
+4. **Settle vocabularies** (section 3) before mapping steps: the answer decides which concept IRIs every later phase uses.
+5. **Map each step** to a PROVOLONE step type and event class (`D7` vs `ZE17`) using the table in [Step type mapping](#step-type-mapping).
+6. **Carry forward** the checklist at the end into Phase 2 (`creation.md`).
 
 **Worked example (filled):** [`examples/grp-image-classification-questionnaire.md`](../examples/grp-image-classification-questionnaire.md)
 
@@ -30,7 +31,43 @@ Use this questionnaire before generating any PROVOLONE metadata. It collects the
 
 ---
 
-## 3) Project context
+## 3) Vocabularies
+
+Decides where concept IRIs come from for each **slot**: step types, task types, score types, class labels, and service types. The default for every slot is the SARI PROVOLONE vocabulary, listed in [`vocabulary.md`](vocabulary.md).
+
+- Do you have your own **vocabularies, taxonomies, or tagsets** to use? If not, record "SARI for all slots" and skip the rest of this section.
+- For each vocabulary: which **slots** does it cover?
+- Where does it **live**? (SPARQL endpoint + concept scheme IRI, SKOS RDF file, CSV/spreadsheet, or an external authority such as Getty AAT or Wikidata)
+- Does it **replace or extend** the SARI concepts for those slots? Are there `skos:exactMatch` / `skos:closeMatch` mappings to SARI concepts?
+- Are its IRIs **published and resolvable**?
+
+For a vocabulary on a SPARQL endpoint, in an RDF file, or in a CSV, generate a lookup table with the skill's `scripts/fetch_vocabulary.py`. Write it to the **user's project**, never into the skill folder, which is shared and replaced on update:
+
+```bash
+# SPARQL endpoint
+python scripts/fetch_vocabulary.py --endpoint <sparql-url> --scheme <scheme-iri> \
+  --role "<slot it fills>" --output <project>/provenance/vocabularies/<name>.md
+# SKOS file (Turtle, JSON-LD, …)
+python scripts/fetch_vocabulary.py --file <vocab.ttl> --scheme <scheme-iri> --role "<slot>" --output …
+# CSV with columns iri,label and optional parent,definition,alt_labels
+python scripts/fetch_vocabulary.py --csv <vocab.csv> --title "<name>" --role "<slot>" --output …
+```
+
+For large external authorities, do not dump the vocabulary. Record its namespace and how to look terms up, then ask the user for the specific IRIs (or use a lookup tool if one is available).
+
+Record the outcome per slot:
+
+| Slot | Vocabulary | Lookup table |
+| --- | --- | --- |
+| Step types | SARI PROVOLONE | skill `references/vocabulary.md` |
+| Task types | … | … |
+| Score types | … | … |
+| Class labels | … | … |
+| Service types | … | … |
+
+---
+
+## 4) Project context
 
 Maps to Layer 1 — `Project` in PROVOLONE.
 
@@ -48,7 +85,7 @@ Maps to Layer 1 — `Project` in PROVOLONE.
 
 ---
 
-## 4) Pipeline overview
+## 5) Pipeline overview
 
 Maps to pipeline linking and step sequencing.
 
@@ -66,7 +103,7 @@ Maps to pipeline linking and step sequencing.
 
 ---
 
-## 5) Pipeline step questionnaire
+## 6) Pipeline step questionnaire
 
 Repeat this block **once per step** in the pipeline. Copy the block for each step name.
 
@@ -77,7 +114,7 @@ Repeat this block **once per step** in the pipeline. Copy the block for each ste
 | Question | PROVOLONE field |
 | --- | --- |
 | Step name | `_label`, step IRI |
-| Step type | `classified_as` → `provoc:Labelling`, `provoc:ModelTraining`, `provoc:Prediction`, `provoc:Transformation`, … |
+| Step type | `classified_as` → `provoc:Labelling`, `provoc:Training`, `provoc:Prediction`, `provoc:Transformation`, … |
 | Short description | `referred_to_by` → `LinguisticObject` |
 | Event class | `DigitalReading` (`ZE17`) or `DigitalMachineEvent` (`D7`) — see [Step type mapping](#step-type-mapping) |
 
@@ -153,7 +190,7 @@ Rank sources as in [`timestamps-and-urls.md`](timestamps-and-urls.md#where-to-fi
 
 ---
 
-## 6) Propositional outputs (prediction steps only)
+## 7) Propositional outputs (prediction steps only)
 
 When a step produces claims *about* input content (classification, similarity, segmentation, geo-reference, colour extraction), capture one block **per prediction type** or **per batch scope**.
 
@@ -163,7 +200,7 @@ Maps to Layer 3 — status instances (`ZE4`, `ZE12`, `ZE14`, `ZE60`).
 | --- | --- |
 | Target object | `has_target` → `DigitalObject` |
 | Class / relation label | `classified_as` → `Type` |
-| Label URI | `Type` IRI |
+| Label URI | `Type` IRI, from the class-label vocabulary chosen in section 3 |
 | Confidence score | `confidence` → `Dimension` (numeric `value`) |
 | Producing step | `is_produced_by` → `DigitalReading` |
 | Timestamp | `timespan` (per item if logged, else a copy of the producing step's) |
@@ -178,12 +215,12 @@ Maps to Layer 3 — status instances (`ZE4`, `ZE12`, `ZE14`, `ZE60`).
 
 ## Step type mapping
 
-Use this when filling section 5A and deciding which `creation.md` template to open.
+Use this when filling section 6A and deciding which `creation.md` template to open.
 
 | Questionnaire step type | `provoc:` concept | Event class | Propositional output? |
 | --- | --- | --- | --- |
 | Labelling | `provoc:Labelling` | `ZE17` (`DigitalReading`) | Manual labels → often modelled as training data, not `ZE4` |
-| ModelTraining | `provoc:ModelTraining` | `ZE17` or `D7`¹ | No — produces a model artifact |
+| ModelTraining | `provoc:Training` | `ZE17` or `D7`¹ | No — produces a model artifact |
 | Prediction | `provoc:Prediction` | `ZE17` (`DigitalReading`) | Yes — `ZE4` / `ZE12` / `ZE14` / `ZE60` per task |
 | DataTransformation | `provoc:Transformation` | `D7` (`DigitalMachineEvent`) | No — format conversion, download, serialisation |
 | DataAnalysis | `provoc:Analysis` (TBD) | Usually `D7` | Depends on whether output makes content claims |
@@ -207,13 +244,14 @@ Use this when filling section 5A and deciding which `creation.md` template to op
 Before moving to Phase 2, confirm:
 
 - [ ] Scope is clear (full pipeline / single step / predictions only)
-- [ ] Project context is captured (section 3)
-- [ ] Step list and dependency order are documented (section 4)
-- [ ] Each in-scope step has a completed section 5 block
+- [ ] Vocabulary source is decided for every slot used, with a lookup table for each (section 3)
+- [ ] Project context is captured (section 4)
+- [ ] Step list and dependency order are documented (section 5)
+- [ ] Each in-scope step has a completed section 6 block
 - [ ] Each step has an assigned event class (`D7` vs `ZE17`)
 - [ ] Each step has begin/end evidence with source and assumptions noted
 - [ ] Each resource has a relative local path and a stable URL (or is flagged as not online)
-- [ ] Prediction steps have a section 6 block (status class, scope, target IRI strategy)
+- [ ] Prediction steps have a section 7 block (status class, scope, target IRI strategy)
 - [ ] Output format and validation requirement are decided
 - [ ] IRI strategy is decided (existing vs to be minted)
 

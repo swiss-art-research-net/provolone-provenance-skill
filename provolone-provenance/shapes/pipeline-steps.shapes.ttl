@@ -10,7 +10,7 @@
 #
 # Place NodeShapes for:
 #   - DigitalReading         → aaao:ZE17_Digital_Reading  (JSON-LD type: DigitalReading)
-#     Step kinds via provoc: Labelling, ModelTraining, Prediction, Transformation, …
+#     Step kinds via provoc: Labelling, Training, Prediction, Transformation, …
 #   - DigitalMachineEvent    → crmdig:D7_Digital_Machine_Event
 #     Use for non-propositional steps (download, format conversion, RDF serialisation).
 #
