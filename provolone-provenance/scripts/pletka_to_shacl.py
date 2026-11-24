@@ -243,14 +243,19 @@ def add_value_constraints(
             report.warnings.append(f"{where}: set_value ignored for value type {value_type or '?'}")
 
     if value_type in ("Model", "Collection"):
+        # Use the classes of the referenced models when all of them are in the
+        # export. Otherwise (no refs, or a ref from a linked project) fall back to
+        # the last class of the path: a model or collection can only narrow it, so
+        # it is always a valid minimum.
+        missing = [ref for ref in refs if ref not in export.models]
+        for ref in missing:
+            report.missing_refs[ref].append(where)
         classes: list[str] = []
-        for ref in refs:
-            if ref in export.models:
+        if refs and not missing:
+            for ref in refs:
                 if export.models[ref].scope not in classes:
                     classes.append(export.models[ref].scope)
-            else:
-                report.missing_refs[ref].append(where)
-        if not classes and not refs and last_class not in TRIVIAL_CLASSES:
+        elif last_class not in TRIVIAL_CLASSES:
             classes = [last_class]
         add_class_constraint(graph, shape, classes, ns)
     elif value_type in ("Concept", "URI"):
@@ -409,7 +414,7 @@ def print_report(export: Export, report: Report, output: Path) -> None:
             if items:
                 print(f"  {model_id} {export.models[model_id].name}: {len(items)}: {', '.join(items)}")
     for ref, places in sorted(report.missing_refs.items()):
-        report.warnings.append(f"{ref} is referenced but not in the export, so its class is not checked: {', '.join(places)}")
+        report.warnings.append(f"{ref} is referenced but not in the export, so the class at the end of the path is checked instead: {', '.join(places)}")
     if report.warnings:
         print("\nWarnings:")
         for warning in report.warnings:

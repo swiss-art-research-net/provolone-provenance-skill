@@ -37,9 +37,9 @@ Each row of the model overrides that has a field id becomes one property shape o
 | Pletka | SHACL |
 | --- | --- |
 | Model scope class | `sh:targetClass` (see Targets) |
-| `ontology_path` `->p1->C1->p2->C2` | `sh:path` as the property sequence `( p1 p2 )`; a single property is used directly. The classes in the path are not constrained, except the last one for Model values without refs. |
+| `ontology_path` `->p1->C1->p2->C2` | `sh:path` as the property sequence `( p1 p2 )`; a single property is used directly. The classes in the path are not constrained, except the last one for Model and Collection values (see the next row). |
 | `min_occurs`, `max_occurs` | `sh:minCount`, `sh:maxCount` (omitted when 0 or empty) |
-| Value type `Model` or `Collection` | `sh:class` of the scope class of each model in `refs`; `sh:or` when there are several. With no refs, the last class of the path, unless it is `crm:E1_CRM_Entity` or `rdfs:Literal`. |
+| Value type `Model` or `Collection` | `sh:class` of the scope class of each model in `refs` (`sh:or` when there are several), when all of them are in the export. Otherwise (no refs, or a ref that is not in the export) `sh:class` of the last class of the path, unless that is `crm:E1_CRM_Entity` or `rdfs:Literal`. A model or collection can only narrow the path's class, so the path's class is always a valid minimum. |
 | Value type `Concept` or `URI` | `sh:nodeKind sh:IRI` |
 | Value type `String` | `sh:nodeKind sh:Literal` |
 | Value type `Integer` | `sh:or` over `xsd:integer`, `xsd:decimal`, `xsd:double`, `xsd:float`. Scores such as confidences are decimals, so a strict integer would reject valid data. |
@@ -68,7 +68,7 @@ A model gets `sh:targetClass` set to its scope class only if that class is uniqu
   - all fields of Person, Group, Place, Project, Service and Software.
 
   PROM.7, 8, 9, 16 and 17 therefore have a NodeShape but no property shapes.
-- **References to models outside the export** (`SRDC.5` on the dimension fields) get no class check.
+- **References to models outside the export** (`SRDC.5` on the dimension fields) are not resolved. These fields are checked against the last class of the path (`crm:E54_Dimension`), which is looser than the linked collection's own class would be.
 - **Unused fields** (PROF.14, 15 and 18) are reported and generate nothing.
 - **Unverified IRIs.** The CRM and CRMsci terms in the PRO export were checked against the published ontologies. AAAo, CRMdig and CRMpe could not be retrieved, so their terms are unchecked.
 

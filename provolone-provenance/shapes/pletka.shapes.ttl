@@ -182,6 +182,7 @@ provolone:pletka a owl:Ontology ;
 
 provolone:PROM.10.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
+    sh:class crm:E54_Dimension ;
     sh:description "Model's confidence in predicting a given label for the target digital object."@en ;
     sh:maxCount 1 ;
     sh:name "Confidence Score"@en ;
@@ -256,6 +257,7 @@ provolone:PROM.11.PROF.11 a sh:PropertyShape ;
 
 provolone:PROM.11.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
+    sh:class crm:E54_Dimension ;
     sh:description "A score representing the degree of similarity between two digital objects."@en ;
     sh:maxCount 1 ;
     sh:name "Similarity score"@en ;
@@ -306,6 +308,7 @@ provolone:PROM.13.PROF.17 a sh:PropertyShape ;
 
 provolone:PROM.13.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
+    sh:class crm:E54_Dimension ;
     sh:description "A score representing the degree of certainty to be assumed for the attributed location."@en ;
     sh:maxCount 1 ;
     sh:name "Geo Referencing Score"@en ;
@@ -340,6 +343,7 @@ provolone:PROM.14.PROF.19 a sh:PropertyShape ;
 
 provolone:PROM.14.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
+    sh:class crm:E54_Dimension ;
     sh:description "A score representing the degree of certainty to be assumed for the dimension."@en ;
     sh:maxCount 1 ;
     sh:name "Digital Dimension Score"@en ;
@@ -375,6 +379,7 @@ provolone:PROM.14.PROF.25 a sh:PropertyShape ;
 
 provolone:PROM.18.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
+    sh:class crm:E54_Dimension ;
     sh:description "A score representing the degree of confidence in the referential relation holding between the enriched digital object and the referenced place."@en ;
     sh:maxCount 1 ;
     sh:name "Geo Referencing Score"@en ;
@@ -429,6 +434,7 @@ provolone:PROM.18.PROF.7 a sh:PropertyShape ;
 
 provolone:PROM.19.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
+    sh:class crm:E54_Dimension ;
     sh:description "A score representing the degree of confidence in the referential relation holding between the enriched digital object and the kind of object represented."@en ;
     sh:maxCount 1 ;
     sh:name "Referential Classification Certainty Score"@en ;
