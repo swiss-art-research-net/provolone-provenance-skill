@@ -28,7 +28,7 @@ Not read:
 | `annotation-categories.csv` | Groups fields in the Pletka UI; no constraint content. |
 | `annotation-collections.csv`, `annotation-collection-field-overrides.csv` | Empty in the PRO export. This is why the Label, Type, Statement, Timespan and Identifier collection rows cannot be resolved (see Limits). |
 
-The namespace IRIs are not read from `annotation-ontologies.csv`. They come from a built-in table in the script (`crm`, `crmdig`, `aaao`, `crmpe`, `crmsci`, `rdfs`); add or replace entries with `--namespace`.
+The namespace IRIs are not read from `annotation-ontologies.csv`. They come from a built-in table in the script (`crm`, `crmdig`, `aaao`, `crmpe`, `crmsci`, `rdfs`); add or replace entries with `--namespace`. The export lacks the URIs for AAAo, CRMdig and CRMpe ([#2](https://github.com/swiss-art-research-net/provolone-provenance-skill/issues/2)).
 
 ## How a row becomes a constraint
 
@@ -44,7 +44,7 @@ Each row of the model overrides that has a field id becomes one property shape o
 | Value type `String` | `sh:nodeKind sh:Literal` |
 | Value type `Integer` | `sh:or` over `xsd:integer`, `xsd:decimal`, `xsd:double`, `xsd:float`. Scores such as confidences are decimals, so a strict integer would reject valid data. |
 | `set_value` (Concept only) | `sh:hasValue` |
-| `display_name`, `description`, `position`, field id | `sh:name`, `sh:description`, `sh:order`, `dcterms:identifier`. The model row's name and description are used; the field's only when the row has none. |
+| `display_name`, `description`, `position`, field id | `sh:name`, `sh:description`, `sh:order`, `dcterms:identifier`. The model row's name and description are used; the field's only when the row has none. Field-level descriptions are unreliable in the PRO export ([#1](https://github.com/swiss-art-research-net/provolone-provenance-skill/issues/1)). |
 | `is_hidden = true` | The row is skipped |
 
 IRIs: the NodeShape of model `PROM.10` is `provolone:PROM.10`; its property shape for `PROF.4` is `provolone:PROM.10.PROF.4`. Property shapes are named, not blank, so validation reports point at them.
@@ -70,7 +70,14 @@ A model gets `sh:targetClass` set to its scope class only if that class is uniqu
   PROM.7, 8, 9, 16 and 17 therefore have a NodeShape but no property shapes.
 - **References to models outside the export** (`SRDC.5` on the dimension fields) are not resolved. These fields are checked against the last class of the path (`crm:E54_Dimension`), which is looser than the linked collection's own class would be.
 - **Unused fields** (PROF.14, 15 and 18) are reported and generate nothing.
-- **Unverified IRIs.** The CRM and CRMsci terms in the PRO export were checked against the published ontologies. AAAo, CRMdig and CRMpe could not be retrieved, so their terms are unchecked.
+- **Unverified IRIs.** The CRM and CRMsci terms in the PRO export were checked against the published ontologies. AAAo, CRMdig and CRMpe could not be retrieved, so their terms are unchecked, and their namespaces in the script's built-in table are not confirmed ([#2](https://github.com/swiss-art-research-net/provolone-provenance-skill/issues/2)).
+
+## Open issues
+
+Both are problems in the data in Pletka, not in the script.
+
+- [#1](https://github.com/swiss-art-research-net/provolone-provenance-skill/issues/1): wrong description on PROF.2 (copied from PROF.3), empty descriptions on PROF.14, 21, 22 and 23, and a typo in the PROF.14 name. The generated shapes are not affected, because the script uses the model row's description.
+- [#2](https://github.com/swiss-art-research-net/provolone-provenance-skill/issues/2): `annotation-ontologies.csv` has no `ontology_uri` for AAAo, CRMdig, CRMpe and four other ontologies. Once it does, the script should read the namespaces from the export and keep the built-in table only as a fallback.
 
 ## Checks run on the current output
 
