@@ -40,11 +40,13 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     │   ├── creation.md               # metadata templates (planned)
     │   ├── timestamps-and-urls.md    # dating steps/assertions, online URLs
     │   ├── output.md                 # formats, contexts, URI templates
-    │   └── validation.md             # SHACL validation guide
-    ├── shapes/                       # SHACL shapes (split by layer)
+    │   ├── validation.md             # SHACL validation guide
+    │   └── pletka-shacl-generation.md # generating the shapes from a Pletka export
+    ├── shapes/                       # SHACL shapes (pletka.shapes.ttl, generated from Pletka)
     ├── scripts/
     │   ├── validate.py               # CLI validator
     │   ├── fetch_vocabulary.py       # builds vocabulary lookup tables
+    │   ├── pletka_to_shacl.py        # generates shapes/ from a Pletka export
     │   └── requirements.txt
     └── examples/
         └── grp-image-classification-questionnaire.md
