@@ -182,7 +182,7 @@ provolone:pletka a owl:Ontology ;
 
 provolone:PROM.10.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
-    sh:description "Logical dependency between pipeline steps, assertion at the instance/particular level."@en ;
+    sh:description "Model's confidence in predicting a given label for the target digital object."@en ;
     sh:maxCount 1 ;
     sh:name "Confidence Score"@en ;
     sh:order 7 ;
@@ -208,7 +208,7 @@ provolone:PROM.10.PROF.4 a sh:PropertyShape ;
 
 provolone:PROM.10.PROF.5 a sh:PropertyShape ;
     dcterms:identifier "PROF.5" ;
-    sh:description "The URI where a definition of the label used can be found."@en ;
+    sh:description "The classification label assigned by the model's prediction."@en ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "Class label URI"@en ;
@@ -218,7 +218,7 @@ provolone:PROM.10.PROF.5 a sh:PropertyShape ;
 
 provolone:PROM.10.PROF.6 a sh:PropertyShape ;
     dcterms:identifier "PROF.6" ;
-    sh:description "The classification label assigned by the model's prediction."@en ;
+    sh:description "The URI where a definition of the label used can be found."@en ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "Class label"@en ;
@@ -236,7 +236,7 @@ provolone:PROM.10.PROF.7 a sh:PropertyShape ;
 
 provolone:PROM.11.PROF.10 a sh:PropertyShape ;
     dcterms:identifier "PROF.10" ;
-    sh:description "The general kind of relation asserted between the objects"@en ;
+    sh:description "the general kind of relation asserted between the objects"@en ;
     sh:hasValue crm:P130_shows_features_of ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
@@ -247,7 +247,7 @@ provolone:PROM.11.PROF.10 a sh:PropertyShape ;
 
 provolone:PROM.11.PROF.11 a sh:PropertyShape ;
     dcterms:identifier "PROF.11" ;
-    sh:description "The mode of being similar"@en ;
+    sh:description "the mode of being similar"@en ;
     sh:maxCount 1 ;
     sh:name "Similarity Status Mode"@en ;
     sh:nodeKind sh:IRI ;
@@ -256,7 +256,7 @@ provolone:PROM.11.PROF.11 a sh:PropertyShape ;
 
 provolone:PROM.11.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
-    sh:description "Logical dependency between pipeline steps, assertion at the instance/particular level."@en ;
+    sh:description "A score representing the degree of similarity between two digital objects."@en ;
     sh:maxCount 1 ;
     sh:name "Similarity score"@en ;
     sh:order 1 ;
@@ -306,7 +306,7 @@ provolone:PROM.13.PROF.17 a sh:PropertyShape ;
 
 provolone:PROM.13.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
-    sh:description "Logical dependency between pipeline steps, assertion at the instance/particular level."@en ;
+    sh:description "A score representing the degree of certainty to be assumed for the attributed location."@en ;
     sh:maxCount 1 ;
     sh:name "Geo Referencing Score"@en ;
     sh:order 1 ;
@@ -325,7 +325,7 @@ provolone:PROM.13.PROF.22 a sh:PropertyShape ;
 provolone:PROM.13.PROF.7 a sh:PropertyShape ;
     dcterms:identifier "PROF.7" ;
     sh:class aaao:ZE17_Digital_Reading ;
-    sh:description "Links to the pipeline step (prediction) that produced the classification."@en ;
+    sh:description "Links to the pipeline step (prediction) that identified the dimension."@en ;
     sh:name "Is produced by"@en ;
     sh:order 6 ;
     sh:path aaao:ZP42i_was_intentionally_initiated_by .
@@ -340,7 +340,7 @@ provolone:PROM.14.PROF.19 a sh:PropertyShape ;
 
 provolone:PROM.14.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
-    sh:description "Logical dependency between pipeline steps, assertion at the instance/particular level."@en ;
+    sh:description "A score representing the degree of certainty to be assumed for the dimension."@en ;
     sh:maxCount 1 ;
     sh:name "Digital Dimension Score"@en ;
     sh:order 1 ;
@@ -375,7 +375,7 @@ provolone:PROM.14.PROF.25 a sh:PropertyShape ;
 
 provolone:PROM.18.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
-    sh:description "Logical dependency between pipeline steps, assertion at the instance/particular level."@en ;
+    sh:description "A score representing the degree of confidence in the referential relation holding between the enriched digital object and the referenced place."@en ;
     sh:maxCount 1 ;
     sh:name "Geo Referencing Score"@en ;
     sh:order 1 ;
@@ -392,7 +392,7 @@ provolone:PROM.18.PROF.27 a sh:PropertyShape ;
 provolone:PROM.18.PROF.28 a sh:PropertyShape ;
     dcterms:identifier "PROF.28" ;
     sh:class crm:E53_Place ;
-    sh:description "The place being associated to the digital object."@en ;
+    sh:description "The referential relation asserted to hold between the digital object and the referenced place."@en ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "Referenced Place"@en ;
@@ -401,7 +401,7 @@ provolone:PROM.18.PROF.28 a sh:PropertyShape ;
 
 provolone:PROM.18.PROF.29 a sh:PropertyShape ;
     dcterms:identifier "PROF.29" ;
-    sh:description "The referential relation asserted to hold between the digital object and the referenced place."@en ;
+    sh:description "The place being associated to the digital object."@en ;
     sh:hasValue crm:P67_refers_to ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
@@ -422,14 +422,14 @@ provolone:PROM.18.PROF.30 a sh:PropertyShape ;
 provolone:PROM.18.PROF.7 a sh:PropertyShape ;
     dcterms:identifier "PROF.7" ;
     sh:class aaao:ZE17_Digital_Reading ;
-    sh:description "Links to the pipeline step (prediction) that produced the classification."@en ;
+    sh:description "Links to the pipeline step (prediction) that produced the place reference."@en ;
     sh:name "Is produced by"@en ;
     sh:order 8 ;
     sh:path aaao:ZP42i_was_intentionally_initiated_by .
 
 provolone:PROM.19.PROF.2 a sh:PropertyShape ;
     dcterms:identifier "PROF.2" ;
-    sh:description "Logical dependency between pipeline steps, assertion at the instance/particular level."@en ;
+    sh:description "A score representing the degree of confidence in the referential relation holding between the enriched digital object and the kind of object represented."@en ;
     sh:maxCount 1 ;
     sh:name "Referential Classification Certainty Score"@en ;
     sh:order 1 ;
@@ -508,7 +508,7 @@ provolone:PROM.2.PROF.3 a sh:PropertyShape ;
 provolone:PROM.3.PROF.1 a sh:PropertyShape ;
     dcterms:identifier "PROF.1" ;
     sh:class crmdig:D1_Digital_Object ;
-    sh:description "Optionally, the labeling process may produce a log file where system and user actions are logged."@en ;
+    sh:description "Optionally, the model training process may produce a log file."@en ;
     sh:name "Log file"@en ;
     sh:order 8 ;
     sh:path crmdig:L24_created_logfile .
@@ -516,7 +516,7 @@ provolone:PROM.3.PROF.1 a sh:PropertyShape ;
 provolone:PROM.3.PROF.20 a sh:PropertyShape ;
     dcterms:identifier "PROF.20" ;
     sh:class crmpe:PE1_Service ;
-    sh:description "The platform where a given tool is hosted and offered as a service"@en ;
+    sh:description "External platform used to train the model (e.g. Roboflow Train)."@en ;
     sh:name "Service"@en ;
     sh:order 10 ;
     sh:path crmpe:PP61_used_service .
@@ -532,7 +532,7 @@ provolone:PROM.3.PROF.3 a sh:PropertyShape ;
 provolone:PROM.4.PROF.1 a sh:PropertyShape ;
     dcterms:identifier "PROF.1" ;
     sh:class crmdig:D1_Digital_Object ;
-    sh:description "Optionally, the labeling process may produce a log file where system and user actions are logged."@en ;
+    sh:description "Optionally, the model training process may produce a log file."@en ;
     sh:name "Log file"@en ;
     sh:order 9 ;
     sh:path crmdig:L24_created_logfile .
@@ -540,7 +540,7 @@ provolone:PROM.4.PROF.1 a sh:PropertyShape ;
 provolone:PROM.4.PROF.20 a sh:PropertyShape ;
     dcterms:identifier "PROF.20" ;
     sh:class crmpe:PE1_Service ;
-    sh:description "The platform where a given tool is hosted and offered as a service"@en ;
+    sh:description "External API service used to obtain the predictions."@en ;
     sh:name "API"@en ;
     sh:order 11 ;
     sh:path crmpe:PP61_used_service .
@@ -556,7 +556,7 @@ provolone:PROM.4.PROF.3 a sh:PropertyShape ;
 provolone:PROM.5.PROF.1 a sh:PropertyShape ;
     dcterms:identifier "PROF.1" ;
     sh:class crmdig:D1_Digital_Object ;
-    sh:description "Optionally, the labeling process may produce a log file where system and user actions are logged."@en ;
+    sh:description "Optionally, the model training process may produce a log file."@en ;
     sh:name "Log file"@en ;
     sh:order 7 ;
     sh:path crmdig:L24_created_logfile .
@@ -564,7 +564,7 @@ provolone:PROM.5.PROF.1 a sh:PropertyShape ;
 provolone:PROM.5.PROF.20 a sh:PropertyShape ;
     dcterms:identifier "PROF.20" ;
     sh:class crmpe:PE1_Service ;
-    sh:description "The platform where a given tool is hosted and offered as a service"@en ;
+    sh:description "External API service used to perform the data transformation."@en ;
     sh:name "API"@en ;
     sh:order 9 ;
     sh:path crmpe:PP61_used_service .
@@ -580,7 +580,7 @@ provolone:PROM.5.PROF.3 a sh:PropertyShape ;
 provolone:PROM.6.PROF.1 a sh:PropertyShape ;
     dcterms:identifier "PROF.1" ;
     sh:class crmdig:D1_Digital_Object ;
-    sh:description "Optionally, the labeling process may produce a log file where system and user actions are logged."@en ;
+    sh:description "Optionally, the model training process may produce a log file."@en ;
     sh:name "Log file"@en ;
     sh:order 7 ;
     sh:path crmdig:L24_created_logfile .
@@ -588,7 +588,7 @@ provolone:PROM.6.PROF.1 a sh:PropertyShape ;
 provolone:PROM.6.PROF.20 a sh:PropertyShape ;
     dcterms:identifier "PROF.20" ;
     sh:class crmpe:PE1_Service ;
-    sh:description "The platform where a given tool is hosted and offered as a service"@en ;
+    sh:description "External API service used to perform the data analysis."@en ;
     sh:name "API"@en ;
     sh:order 9 ;
     sh:path crmpe:PP61_used_service .

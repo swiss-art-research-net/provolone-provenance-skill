@@ -17,7 +17,7 @@ The script finds each file by its suffix (`*-models.csv`, and so on). Exactly on
 | --- | --- | --- |
 | `annotation-models.csv` | One NodeShape per model, with its label, description and scope class (the `sh:targetClass`) | `semantic_id`, `ui_name`, `system_name`, `description`, `ontology_scope` |
 | `annotation-fields.csv` | The SHACL path from `ontology_path`, the value type, the referenced models, and the field name and description | `semantic_id`, `ui_name`, `system_name`, `description`, `ontology_path`, `expected_value_type`, `_expected_refs` |
-| `annotation-model-field-overrides.csv` | Which fields each model uses, with cardinality, `set_value`, per-model refs and value type, and order | `model_semantic_id`, `field_semantic_id`, `position`, `display_name`, `collection_name`, `expected_value_type`, `set_value`, `min_occurs`, `max_occurs`, `is_hidden`, `refs` |
+| `annotation-model-field-overrides.csv` | Which fields each model uses, with cardinality, `set_value`, per-model refs and value type, and order | `model_semantic_id`, `field_semantic_id`, `position`, `display_name`, `description`, `collection_name`, `expected_value_type`, `set_value`, `min_occurs`, `max_occurs`, `is_hidden`, `refs` |
 | `annotation-ontologies.csv` | Only the `# Ontologies:` line in the header comment of the generated file. It does not affect the shapes. | `ontology_name`, `version` |
 
 Not read:
@@ -44,7 +44,7 @@ Each row of the model overrides that has a field id becomes one property shape o
 | Value type `String` | `sh:nodeKind sh:Literal` |
 | Value type `Integer` | `sh:or` over `xsd:integer`, `xsd:decimal`, `xsd:double`, `xsd:float`. Scores such as confidences are decimals, so a strict integer would reject valid data. |
 | `set_value` (Concept only) | `sh:hasValue` |
-| `display_name`, field description, `position`, field id | `sh:name`, `sh:description`, `sh:order`, `dcterms:identifier` |
+| `display_name`, `description`, `position`, field id | `sh:name`, `sh:description`, `sh:order`, `dcterms:identifier`. The model row's name and description are used; the field's only when the row has none. |
 | `is_hidden = true` | The row is skipped |
 
 IRIs: the NodeShape of model `PROM.10` is `provolone:PROM.10`; its property shape for `PROF.4` is `provolone:PROM.10.PROF.4`. Property shapes are named, not blank, so validation reports point at them.

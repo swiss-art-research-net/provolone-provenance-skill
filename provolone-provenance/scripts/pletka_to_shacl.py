@@ -88,6 +88,7 @@ class Row:
     field_id: str
     position: int
     name: str
+    description: str
     collection: str
     value_type: str
     set_value: str
@@ -184,6 +185,7 @@ def load_export(directory: Path) -> Export:
                 field_id=row["field_semantic_id"],
                 position=int(row["position"] or 0),
                 name=localized(row["display_name"]),
+                description=localized(row["description"]),
                 collection=localized(row["collection_name"]),
                 value_type=row["expected_value_type"].strip(),
                 set_value=row["set_value"].strip(),
@@ -348,8 +350,9 @@ def build_graph(
                 graph.add((shape, SH.path, head))
 
             graph.add((shape, SH.name, Literal(row.name or fld.name, lang="en")))
-            if fld.description:
-                graph.add((shape, SH.description, Literal(fld.description, lang="en")))
+            description = row.description or fld.description
+            if description:
+                graph.add((shape, SH.description, Literal(description, lang="en")))
             graph.add((shape, SH.order, Literal(row.position)))
             graph.add((shape, DCTERMS.identifier, Literal(fld.id)))
             if severity != SH.Violation:
