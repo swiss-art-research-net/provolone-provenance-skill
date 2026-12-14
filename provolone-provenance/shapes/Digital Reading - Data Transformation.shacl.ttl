@@ -1,0 +1,163 @@
+@base </ns/PRO/> .
+@prefix ex: </ns/PRO/> .
+@prefix pl: <https://pletka.io/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmdig: <http://www.ics.forth.gr/isl/CRMdig/> .
+@prefix crmpe: <http://parthenos.d4science.org/CRMext/CRMpe.rdfs/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<shapes/PROM.5>
+    a sh:NodeShape ;
+    sh:targetClass crmdig:D7_Digital_Machine_Event ;
+    sh:name "Digital Reading - Data Transformation"@en ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:node [
+            sh:class crm:E33_E41_Linguistic_Appellation ;
+            sh:property [
+                sh:path crm:P190_has_symbolic_content ;
+                sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                sh:minCount 1 ;
+                sh:maxCount 1 ;
+                sh:name "Label"@en ;
+                sh:description "A label identifying the pipeline step."@en ;
+                sh:order 1 ;
+                sh:message "LAF.6 Label"@en ;
+                pl:field "LAF.6" ;
+            ] ;
+        ] ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:nodeKind sh:IRI ;
+        sh:node <shapes/PROM.5/SRDC.15> ;
+        sh:name "Type"@en ;
+        sh:description "Type -> Transformation"@en ;
+        sh:order 2 ;
+        sh:message "LAF.11 Type"@en ;
+        pl:field "LAF.11" ;
+    ] ;
+    sh:property [
+        sh:path crm:P4_has_time-span ;
+        sh:node <shapes/PROM.5/SRDC.1> ;
+        sh:maxCount 1 ;
+        sh:name "Timespan"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P14_carried_out_by ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E39_Actor ;
+        sh:name "Annotator"@en ;
+        sh:description "This field is used to link the documented activity to an instance of actor who was causally involved in the execution of the activity."@en ;
+        sh:order 10 ;
+        sh:message "LAF.21 Annotator"@en ;
+        pl:field "LAF.21" ;
+    ] ;
+    sh:property [
+        sh:path crm:P20_had_specific_purpose ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E7_Activity ;
+        sh:name "Dependency"@en ;
+        sh:description "Logical dependency between pipeline steps, assertion at the instance/particular level."@en ;
+        sh:order 12 ;
+        sh:message "PROF.3 Dependency"@en ;
+        pl:field "PROF.3" ;
+    ] ;
+    sh:property [
+        sh:path crmdig:L10_had_input ;
+        sh:nodeKind sh:IRI ;
+        sh:class crmdig:D1_Digital_Object ;
+        sh:name "Input"@en ;
+        sh:description "A set of digital objects to transform."@en ;
+        sh:order 5 ;
+        sh:message "SEMF.35 Input"@en ;
+        pl:field "SEMF.35" ;
+    ] ;
+    sh:property [
+        sh:path crmdig:L11_had_output ;
+        sh:nodeKind sh:IRI ;
+        sh:class crmdig:D1_Digital_Object ;
+        sh:name "Output"@en ;
+        sh:description "A derivative version of the input digital objects."@en ;
+        sh:order 6 ;
+        sh:message "SEMF.34 Output"@en ;
+        pl:field "SEMF.34" ;
+    ] ;
+    sh:property [
+        sh:path crmdig:L24_created_logfile ;
+        sh:nodeKind sh:IRI ;
+        sh:class crmdig:D1_Digital_Object ;
+        sh:name "Log file"@en ;
+        sh:description "Optionally, the model training process may produce a log file."@en ;
+        sh:order 7 ;
+        sh:message "PROF.1 Log file"@en ;
+        pl:field "PROF.1" ;
+    ] ;
+    sh:property [
+        sh:path crmdig:L23_used_software_or_firmware ;
+        sh:nodeKind sh:IRI ;
+        sh:class crmdig:D14_Software ;
+        sh:name "Code"@en ;
+        sh:description "Script/notebook used to perform the data transformation."@en ;
+        sh:order 8 ;
+        sh:message "SEMF.133 Code"@en ;
+        pl:field "SEMF.133" ;
+    ] ;
+    sh:property [
+        sh:path crmpe:PP61_used_service ;
+        sh:nodeKind sh:IRI ;
+        sh:class crmpe:PE1_Service ;
+        sh:name "API"@en ;
+        sh:description "External API service used to perform the data transformation."@en ;
+        sh:order 9 ;
+        sh:message "PROF.20 API"@en ;
+        pl:field "PROF.20" ;
+    ] ;
+    sh:property [
+        sh:path crm:P9i_forms_part_of ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E7_Activity ;
+        sh:name "Part of Project"@en ;
+        sh:description "The project within which the pipeline step was carried out."@en ;
+        sh:order 11 ;
+        sh:message "LAF.42 Part of Project"@en ;
+        pl:field "LAF.42" ;
+    ] ;
+    .
+
+<shapes/PROM.5/SRDC.15>
+    a sh:NodeShape ;
+    sh:class crm:E55_Type ;
+    sh:name "Type"@en ;
+    pl:collection "SRDC.15" ;
+    .
+
+<shapes/PROM.5/SRDC.1>
+    a sh:NodeShape ;
+    sh:class crm:E52_Time-Span ;
+    sh:name "Timespan"@en ;
+    pl:collection "SRDC.1" ;
+    sh:property [
+        sh:path crm:P82a_begin_of_the_begin ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+        sh:name "Timestamp Begin"@en ;
+        sh:description "The date or date range when the data transformation was carried out."@en ;
+        sh:order 3 ;
+        sh:message "LAF.25 Timestamp Begin"@en ;
+        pl:field "LAF.25" ;
+    ] ;
+    sh:property [
+        sh:path crm:P82b_end_of_the_end ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+        sh:name "Timestamp End"@en ;
+        sh:description "This field is used to record the latest possible end date for the timespan of the documented event."@en ;
+        sh:order 4 ;
+        sh:message "LAF.26 Timestamp End"@en ;
+        pl:field "LAF.26" ;
+    ] ;
+    .
+

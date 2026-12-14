@@ -1,0 +1,134 @@
+@base </ns/PRO/> .
+@prefix ex: </ns/PRO/> .
+@prefix pl: <https://pletka.io/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmdig: <http://www.ics.forth.gr/isl/CRMdig/> .
+@prefix crmpe: <http://parthenos.d4science.org/CRMext/CRMpe.rdfs/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<shapes/PROM.15>
+    a sh:NodeShape ;
+    sh:targetClass crmpe:PE35_Project ;
+    sh:name "Project"@en ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:node [
+            sh:class crm:E33_E41_Linguistic_Appellation ;
+            sh:property [
+                sh:path crm:P190_has_symbolic_content ;
+                sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                sh:minCount 1 ;
+                sh:maxCount 1 ;
+                sh:name "Label"@en ;
+                sh:description "The name of the project"@en ;
+                sh:order 1 ;
+                sh:message "LAF.6 Label"@en ;
+                pl:field "LAF.6" ;
+            ] ;
+        ] ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:nodeKind sh:IRI ;
+        sh:node <shapes/PROM.15/SRDC.15> ;
+        sh:name "Type"@en ;
+        sh:description "The kind of project being carried out."@en ;
+        sh:order 2 ;
+        sh:message "LAF.11 Type"@en ;
+        pl:field "LAF.11" ;
+    ] ;
+    sh:property [
+        sh:path crm:P01i_is_domain_of ;
+        sh:node <shapes/PROM.15/SRDC.51> ;
+        sh:name "Event Participant Role PC"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:node [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:property [
+                sh:path crm:P190_has_symbolic_content ;
+                sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                sh:maxCount 1 ;
+                sh:name "Description"@en ;
+                sh:description "A description of the project"@en ;
+                sh:order 3 ;
+                sh:message "LAF.15 Description"@en ;
+                pl:field "LAF.15" ;
+            ] ;
+        ] ;
+    ] ;
+    sh:property [
+        sh:path crm:P02i_is_range_of ;
+        sh:node <shapes/PROM.15/SRDC.25> ;
+        sh:name "Digital Reference"@en ;
+    ] ;
+    .
+
+<shapes/PROM.15/SRDC.15>
+    a sh:NodeShape ;
+    sh:class crm:E55_Type ;
+    sh:name "Type"@en ;
+    pl:collection "SRDC.15" ;
+    .
+
+<shapes/PROM.15/SRDC.51>
+    a sh:NodeShape ;
+    sh:class crm:PC14_carried_out_by ;
+    sh:name "Event Participant Role PC"@en ;
+    pl:collection "SRDC.51" ;
+    sh:property [
+        sh:path crm:P02_has_range ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E39_Actor ;
+        sh:maxCount 1 ;
+        sh:name "Actor"@en ;
+        sh:description "A person or institution participating to he project"@en ;
+        sh:order 4 ;
+        sh:message "SRDF.129 Actor"@en ;
+        pl:field "SRDF.129" ;
+    ] ;
+    sh:property [
+        sh:path crm:P14.1_in_the_role_of ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E55_Type ;
+        sh:name "Actor Role"@en ;
+        sh:description "The role played by a given person or institution in the project"@en ;
+        sh:order 5 ;
+        sh:message "SRDF.130 Actor Role"@en ;
+        pl:field "SRDF.130" ;
+    ] ;
+    .
+
+<shapes/PROM.15/SRDC.25>
+    a sh:NodeShape ;
+    sh:class crm:PC67_refers_to ;
+    sh:name "Digital Reference"@en ;
+    pl:collection "SRDC.25" ;
+    sh:property [
+        sh:path crm:P01_has_domain ;
+        sh:nodeKind sh:IRI ;
+        sh:class crmdig:D1_Digital_Object ;
+        sh:minCount 1 ;
+        sh:name "URI"@en ;
+        sh:description "The URL of an online resource providing further information about the project"@en ;
+        sh:order 6 ;
+        sh:message "SRDF.369 URI"@en ;
+        pl:field "SRDF.369" ;
+    ] ;
+    sh:property [
+        sh:path crm:P67.1_has_type ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E55_Type ;
+        sh:name "Digital Reference Type"@en ;
+        sh:description "The kind of refenrece the URL act as for the project"@en ;
+        sh:order 7 ;
+        sh:message "SRDF.370 Digital Reference Type"@en ;
+        pl:field "SRDF.370" ;
+    ] ;
+    .
+

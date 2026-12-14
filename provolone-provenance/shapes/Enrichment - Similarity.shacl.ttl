@@ -1,0 +1,684 @@
+# shapes/SRDC.5: crm:P67i_is_referred_to_by branches crm:E33_Linguistic_Object cannot be told apart by class or fixed value; counts are not disjoint
+# shapes/SRDC.9: crm:P67i_is_referred_to_by branches crm:E33_Linguistic_Object cannot be told apart by class or fixed value; counts are not disjoint
+# shapes/SRDC.4: crm:P67i_is_referred_to_by branches crm:E33_Linguistic_Object cannot be told apart by class or fixed value; counts are not disjoint
+# shapes/SRDC.1: crm:P67i_is_referred_to_by branches crm:E33_Linguistic_Object cannot be told apart by class or fixed value; counts are not disjoint
+# shapes/SRDC.2: crm:P67i_is_referred_to_by branches crm:E33_Linguistic_Object cannot be told apart by class or fixed value; counts are not disjoint
+@base </ns/PRO/> .
+@prefix ex: </ns/PRO/> .
+@prefix pl: <https://pletka.io/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix aaao: <https://ontology.swissartresearch.net/aaao/> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<shapes/PROM.11>
+    a sh:NodeShape ;
+    sh:targetClass aaao:ZE14_Similarity_Status ;
+    sh:name "Enrichment - Similarity"@en ;
+    sh:or ( [ sh:not <shapes/PROM.11-identity> ] <shapes/PROM.11-body> ) ;
+    .
+
+<shapes/PROM.11-identity>
+    a sh:NodeShape ;
+    sh:class aaao:ZE14_Similarity_Status ;
+    sh:property [ sh:path aaao:ZP45_ascribes_similarity_relation ; sh:hasValue <http://www.cidoc-crm.org/cidoc-crm/P130_shows_features_of> ] ;
+    .
+
+<shapes/PROM.11-body>
+    a sh:NodeShape ;
+    sh:class aaao:ZE14_Similarity_Status ;
+    sh:property [
+        sh:path aaao:ZP122_has_ascribed_dimension ;
+        sh:class crm:E54_Dimension ;
+        sh:node <shapes/SRDC.5> ;
+        sh:maxCount 1 ;
+        sh:name "Similarity score"@en ;
+        sh:description "A score representing the degree of similarity between two digital objects."@en ;
+        sh:order 1 ;
+        sh:message "PROF.2 Similarity score"@en ;
+        pl:field "PROF.2" ;
+    ] ;
+    sh:property [
+        sh:path aaao:ZP43_has_similarity_subject ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E1_CRM_Entity ;
+        sh:name "Source"@en ;
+        sh:description "The first digital object to be compared."@en ;
+        sh:order 2 ;
+        sh:message "PROF.8 Source"@en ;
+        pl:field "PROF.8" ;
+    ] ;
+    sh:property [
+        sh:path aaao:ZP44_ascribes_similarity_target ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E1_CRM_Entity ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:name "Target"@en ;
+        sh:description "The second digital object to be compared."@en ;
+        sh:order 3 ;
+        sh:message "PROF.9 Target"@en ;
+        pl:field "PROF.9" ;
+    ] ;
+    sh:property [
+        sh:path aaao:ZP45_ascribes_similarity_relation ;
+        sh:in ( <http://www.cidoc-crm.org/cidoc-crm/P130_shows_features_of> ) ;
+        sh:class crm:E55_Type ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:name "Similarity Relation"@en ;
+        sh:description "the general kind of relation asserted between the objects"@en ;
+        sh:order 4 ;
+        sh:message "PROF.10 Similarity Relation"@en ;
+        pl:field "PROF.10" ;
+    ] ;
+    sh:property [
+        sh:path aaao:ZP46_ascribes_similarity_mode ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E55_Type ;
+        sh:maxCount 1 ;
+        sh:name "Similarity Status Mode"@en ;
+        sh:description "the mode of being similar"@en ;
+        sh:order 5 ;
+        sh:message "PROF.11 Similarity Status Mode"@en ;
+        pl:field "PROF.11" ;
+    ] ;
+    sh:property [
+        sh:path crm:P4_has_time-span ;
+        sh:node <shapes/PROM.11/SRDC.1> ;
+        sh:maxCount 1 ;
+        sh:name "Timespan"@en ;
+    ] ;
+    sh:property [
+        sh:path aaao:ZP42i_was_intentionally_initiated_by ;
+        sh:nodeKind sh:IRI ;
+        sh:class aaao:ZE17_Digital_Reading ;
+        sh:name "Is produced by"@en ;
+        sh:description "Links to the pipeline step (prediction) that produced the classification."@en ;
+        sh:order 8 ;
+        sh:message "PROF.7 Is produced by"@en ;
+        pl:field "PROF.7" ;
+    ] ;
+    .
+
+<shapes/SRDC.5>
+    a sh:NodeShape ;
+    sh:class crm:E54_Dimension ;
+    sh:name "Dimension"@en ;
+    pl:collection "SRDC.5" ;
+    sh:property [
+        sh:path crm:P90_has_value ;
+        sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] [ sh:datatype xsd:long ] [ sh:datatype xsd:int ] [ sh:datatype xsd:short ] [ sh:datatype xsd:byte ] [ sh:datatype xsd:nonNegativeInteger ] [ sh:datatype xsd:positiveInteger ] [ sh:datatype xsd:negativeInteger ] [ sh:datatype xsd:nonPositiveInteger ] [ sh:datatype xsd:unsignedLong ] [ sh:datatype xsd:unsignedInt ] [ sh:datatype xsd:unsignedShort ] [ sh:datatype xsd:unsignedByte ] ) ;
+        sh:name "Dimension Value"@en ;
+        sh:description "This field is used to record the value for the documented instance of dimension."@en ;
+        sh:order 1 ;
+        sh:message "LAF.101 Dimension Value"@en ;
+        pl:field "LAF.101" ;
+    ] ;
+    sh:property [
+        sh:path crm:P90b_has_upper_value_limit ;
+        sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] [ sh:datatype xsd:long ] [ sh:datatype xsd:int ] [ sh:datatype xsd:short ] [ sh:datatype xsd:byte ] [ sh:datatype xsd:nonNegativeInteger ] [ sh:datatype xsd:positiveInteger ] [ sh:datatype xsd:negativeInteger ] [ sh:datatype xsd:nonPositiveInteger ] [ sh:datatype xsd:unsignedLong ] [ sh:datatype xsd:unsignedInt ] [ sh:datatype xsd:unsignedShort ] [ sh:datatype xsd:unsignedByte ] ) ;
+        sh:name "Highest Possible Dimension Value"@en ;
+        sh:description "This field is used to record the highest possible value for a dimension when the value of the dimension is known as a range."@en ;
+        sh:order 2 ;
+        sh:message "LAF.98 Highest Possible Dimension Value"@en ;
+        pl:field "LAF.98" ;
+    ] ;
+    sh:property [
+        sh:path crm:P90a_has_lower_value_limit ;
+        sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] [ sh:datatype xsd:long ] [ sh:datatype xsd:int ] [ sh:datatype xsd:short ] [ sh:datatype xsd:byte ] [ sh:datatype xsd:nonNegativeInteger ] [ sh:datatype xsd:positiveInteger ] [ sh:datatype xsd:negativeInteger ] [ sh:datatype xsd:nonPositiveInteger ] [ sh:datatype xsd:unsignedLong ] [ sh:datatype xsd:unsignedInt ] [ sh:datatype xsd:unsignedShort ] [ sh:datatype xsd:unsignedByte ] ) ;
+        sh:name "Lowest Possible Dimension Value"@en ;
+        sh:description "This field is used to record the lowest possible value for a dimension when the value of the dimension is known as a range."@en ;
+        sh:order 3 ;
+        sh:message "LAF.105 Lowest Possible Dimension Value"@en ;
+        pl:field "LAF.105" ;
+    ] ;
+    sh:property [
+        sh:path crm:P91_has_unit ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E58_Measurement_Unit ;
+        sh:name "Dimension Unit"@en ;
+        sh:description "This field is used to record the unit for the documented instance of dimension."@en ;
+        sh:order 4 ;
+        sh:message "LAF.99 Dimension Unit"@en ;
+        pl:field "LAF.99" ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:in ( <https://vocab.getty.edu/aat/300266036> ) ;
+        sh:class crm:E55_Type ;
+        sh:name "Dimension Type"@en ;
+        sh:description "This field is used to record the formal type of the documented dimension."@en ;
+        sh:order 5 ;
+        sh:message "LAF.104 Dimension Type"@en ;
+        pl:field "LAF.104" ;
+    ] ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:class crm:E33_E41_Linguistic_Appellation ;
+        sh:node <shapes/SRDC.9> ;
+        sh:name "Name for Dimension"@en ;
+        sh:description "This field is used to link the documented dimension to a name that has been attributed to it."@en ;
+        sh:order 6 ;
+        sh:message "LAF.100 Name for Dimension"@en ;
+        pl:field "LAF.100" ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:or ( [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:node <shapes/SRDC.10> ;
+        ] [
+            sh:nodeKind sh:IRI ;
+            sh:class crm:E33_Linguistic_Object ;
+        ] ) ;
+        sh:message "crm:P67i_is_referred_to_by: a value must be one of Dimension Specific Citation (SRDF.838), Source Reference Work for Dimension (LAF.103)"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P141i_was_assigned_by ;
+        sh:class crm:E13_Attribute_Assignment ;
+        sh:node <shapes/SRDC.4> ;
+        sh:name "Dimension Data Assignment"@en ;
+        sh:description "This field is used to indicate the details of the data assignment of this dimension to the documented object."@en ;
+        sh:order 9 ;
+        sh:message "LAF.435 Dimension Data Assignment"@en ;
+        pl:field "LAF.435" ;
+    ] ;
+    .
+
+<shapes/PROM.11/SRDC.1>
+    a sh:NodeShape ;
+    sh:class crm:E52_Time-Span ;
+    sh:name "Timespan"@en ;
+    pl:collection "SRDC.1" ;
+    sh:property [
+        sh:path crm:P82a_begin_of_the_begin ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+        sh:minCount 1 ;
+        sh:name "Timestamp Begin"@en ;
+        sh:description "The date or date range when the data similarity was carried out."@en ;
+        sh:order 6 ;
+        sh:message "LAF.25 Timestamp Begin"@en ;
+        pl:field "LAF.25" ;
+    ] ;
+    sh:property [
+        sh:path crm:P82b_end_of_the_end ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+        sh:minCount 1 ;
+        sh:name "Timestamp End"@en ;
+        sh:description "This field is used to record the latest possible end date for the timespan of the documented event."@en ;
+        sh:order 7 ;
+        sh:message "LAF.26 Timestamp End"@en ;
+        pl:field "LAF.26" ;
+    ] ;
+    .
+
+<shapes/SRDC.9>
+    a sh:NodeShape ;
+    sh:class crm:E33_E41_Linguistic_Appellation ;
+    sh:name "Name"@en ;
+    pl:collection "SRDC.9" ;
+    sh:property [
+        sh:path crm:P190_has_symbolic_content ;
+        sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+        sh:name "Name"@en ;
+        sh:description "This field is used to record the string value of the name attributed to the documented entity."@en ;
+        sh:order 1 ;
+        sh:message "LAF.6 Name"@en ;
+        pl:field "LAF.6" ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:in ( <https://vocab.getty.edu/aat/300404670> ) ;
+        sh:class crm:E55_Type ;
+        sh:name "Name Type"@en ;
+        sh:description "This field is used to record the type of the name attributed to the documented entity."@en ;
+        sh:order 2 ;
+        sh:message "LAF.5 Name Type"@en ;
+        pl:field "LAF.5" ;
+    ] ;
+    sh:property [
+        sh:path crm:P72_has_language ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E56_Language ;
+        sh:name "Name Language"@en ;
+        sh:description "This field is used to record the language of the name attributed to the documented entity."@en ;
+        sh:order 3 ;
+        sh:message "LAF.7 Name Language"@en ;
+        pl:field "LAF.7" ;
+    ] ;
+    sh:property [
+        sh:path aaao:ZP6i_is_appellation_ascribed_by ;
+        sh:node [
+            sh:class aaao:ZE2_Appellative_Status ;
+            sh:property [
+                sh:path crm:P4_has_time-span ;
+                sh:class crm:E52_Time-Span ;
+                sh:node <shapes/SRDC.1> ;
+                sh:name "Name Use Timespan"@en ;
+                sh:description "This field is used to link the documented name, via its appellative status, to an instance of time-span recording the temporal extent of it use."@en ;
+                sh:order 4 ;
+                sh:message "SRDF.323 Name Use Timespan"@en ;
+                pl:field "SRDF.323" ;
+            ] ;
+        ] ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:or ( [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:node <shapes/SRDC.10> ;
+        ] [
+            sh:nodeKind sh:IRI ;
+            sh:class crm:E33_Linguistic_Object ;
+        ] ) ;
+        sh:message "crm:P67i_is_referred_to_by: a value must be one of Name Specific Citation (SRDF.842), Source Reference Work for Name (LAF.44)"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P141i_was_assigned_by ;
+        sh:class crm:E13_Attribute_Assignment ;
+        sh:node <shapes/SRDC.4> ;
+        sh:name "Name Attribution"@en ;
+        sh:description "This field is used to indicate the details of the name attributed to the documented object."@en ;
+        sh:order 7 ;
+        sh:message "SRDF.324 Name Attribution"@en ;
+        pl:field "SRDF.324" ;
+    ] ;
+    .
+
+<shapes/SRDC.10>
+    a sh:NodeShape ;
+    sh:class crm:E33_Linguistic_Object ;
+    sh:name "Specific Citation"@en ;
+    pl:collection "SRDC.10" ;
+    sh:property [
+        sh:path crm:P190_has_symbolic_content ;
+        sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+        sh:name "Specific Citation"@en ;
+        sh:description "This field is used to record the string value content of a specific citation attributed to the documented entity."@en ;
+        sh:order 1 ;
+        sh:message "SRDF.782 Specific Citation"@en ;
+        pl:field "SRDF.782" ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:in ( <https://vocab.getty.edu/aat/300311705> ) ;
+        sh:class crm:E55_Type ;
+        sh:name "Specific Citation Type"@en ;
+        sh:description "This field is used to indicate the citation type of the citation which describes the documented entity."@en ;
+        sh:order 2 ;
+        sh:message "SRDF.659 Specific Citation Type"@en ;
+        pl:field "SRDF.659" ;
+    ] ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:or ( [
+            sh:class crm:E33_E41_Linguistic_Appellation ;
+            sh:node <shapes/SRDC.9> ;
+        ] [
+            sh:class crm:E42_Identifier ;
+            sh:node <shapes/SRDC.14> ;
+        ] ) ;
+        sh:message "crm:P1_is_identified_by: a value must be one of Specific Citation Name (SRDF.781), Specific Citation Identifier (SRDF.367)"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:node [ sh:or ( [ sh:not [ sh:class crm:E33_E41_Linguistic_Appellation ] ] [
+            sh:class crm:E33_E41_Linguistic_Appellation ;
+            sh:node <shapes/SRDC.9> ;
+        ] ) ] ;
+        sh:message "crm:P1_is_identified_by: a value that is Specific Citation Name (SRDF.781) must fit that branch's shape"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:node [ sh:or ( [ sh:not [ sh:class crm:E42_Identifier ] ] [
+            sh:class crm:E42_Identifier ;
+            sh:node <shapes/SRDC.14> ;
+        ] ) ] ;
+        sh:message "crm:P1_is_identified_by: a value that is Specific Citation Identifier (SRDF.367) must fit that branch's shape"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:class crm:E33_Linguistic_Object ;
+        sh:node <shapes/SRDC.2> ;
+        sh:name "Specific Citation Statement"@en ;
+        sh:description "This field is used to link the citation attributed to the documented entity to a statement about the citation."@en ;
+        sh:order 5 ;
+        sh:message "SRDF.784 Specific Citation Statement"@en ;
+        pl:field "SRDF.784" ;
+    ] ;
+    sh:property [
+        sh:path crm:P106i_forms_part_of ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E33_Linguistic_Object ;
+        sh:name "Specific Citation Part of Bibliographic Item"@en ;
+        sh:description "This field is used to link the documented citation to an instance of bibliographic item of which it is a part."@en ;
+        sh:order 6 ;
+        sh:message "SRDF.368 Specific Citation Part of Bibliographic Item"@en ;
+        pl:field "SRDF.368" ;
+    ] ;
+    sh:property [
+        sh:path crm:P140i_was_attributed_by ;
+        sh:class crm:E13_Attribute_Assignment ;
+        sh:node <shapes/SRDC.4> ;
+        sh:name "Specific Citation Data Assignment"@en ;
+        sh:description "This field is used to link the citation attributed to the documented entity to a data assignment that attributed the citation."@en ;
+        sh:order 7 ;
+        sh:message "SRDF.783 Specific Citation Data Assignment"@en ;
+        pl:field "SRDF.783" ;
+    ] ;
+    .
+
+<shapes/SRDC.4>
+    a sh:NodeShape ;
+    sh:class crm:E13_Attribute_Assignment ;
+    sh:name "Data Assignment"@en ;
+    pl:collection "SRDC.4" ;
+    sh:property [
+        sh:path crm:P14_carried_out_by ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E39_Actor ;
+        sh:name "Data Assigner"@en ;
+        sh:description "This field is used to indicate the actor responsible for the event of data assignment."@en ;
+        sh:order 1 ;
+        sh:message "LAF.429 Data Assigner"@en ;
+        pl:field "LAF.429" ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:nodeKind sh:IRI ;
+        sh:node [
+            sh:class crm:E55_Type ;
+            sh:property [
+                sh:path crm:P2_has_type ;
+                sh:nodeKind sh:IRI ;
+                sh:class crm:E55_Type ;
+                sh:name "Data Assignment Type Metatype"@en ;
+                sh:description "This field is used to record the metatype attributed to a formal classification. The function of a metatype is to enable the programmatic distinction between different kinds of type applied to the same documented entity."@en ;
+                sh:order 3 ;
+                sh:message "SRDF.509 Data Assignment Type Metatype"@en ;
+                pl:field "SRDF.509" ;
+            ] ;
+        ] ;
+        sh:name "Type of Data Assignment"@en ;
+        sh:description "This field is used to indicate the type of the event of data assignment."@en ;
+        sh:order 2 ;
+        sh:message "LAF.430 Type of Data Assignment"@en ;
+        pl:field "LAF.430" ;
+    ] ;
+    sh:property [
+        sh:path crm:P4_has_time-span ;
+        sh:class crm:E52_Time-Span ;
+        sh:node <shapes/SRDC.1> ;
+        sh:name "Timespan of Data Assignment"@en ;
+        sh:description "This field is used to indicate the timespan for the event of data assignment."@en ;
+        sh:order 4 ;
+        sh:message "LAF.433 Timespan of Data Assignment"@en ;
+        pl:field "LAF.433" ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:or ( [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:node <shapes/SRDC.2> ;
+        ] [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:node <shapes/SRDC.10> ;
+        ] [
+            sh:nodeKind sh:IRI ;
+            sh:class crm:E33_Linguistic_Object ;
+        ] ) ;
+        sh:message "crm:P67i_is_referred_to_by: a value must be one of Statement about Data Assignment (LAF.552), Data Assignment Specific Citation (SRDF.839), Data Assignment Source Reference (SRDF.844)"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P16_used_specific_object ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E33_Linguistic_Object ;
+        sh:name "Data Assignment Source Used"@en ;
+        sh:description "This field is used to link the documented entity to an instance of bibliographic item which serves as a source for a given data assignment."@en ;
+        sh:order 8 ;
+        sh:message "SRDF.355 Data Assignment Source Used"@en ;
+        pl:field "SRDF.355" ;
+    ] ;
+    .
+
+<shapes/SRDC.1>
+    a sh:NodeShape ;
+    sh:class crm:E52_Time-Span ;
+    sh:name "Timespan"@en ;
+    pl:collection "SRDC.1" ;
+    sh:property [
+        sh:path crm:P82a_begin_of_the_begin ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+        sh:name "Begin of the Begin"@en ;
+        sh:description "This field is used to record the earliest possible start date for the timespan of the documented event."@en ;
+        sh:order 1 ;
+        sh:message "LAF.25 Begin of the Begin"@en ;
+        pl:field "LAF.25" ;
+    ] ;
+    sh:property [
+        sh:path crm:P81a_end_of_the_begin ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+        sh:name "End of the Begin"@en ;
+        sh:description "This field is used to record the latest possible start date for the timespan of the documented event."@en ;
+        sh:order 2 ;
+        sh:message "LAF.23 End of the Begin"@en ;
+        pl:field "LAF.23" ;
+    ] ;
+    sh:property [
+        sh:path crm:P81b_begin_of_the_end ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+        sh:name "Begin of the End"@en ;
+        sh:description "This field is used to record the earliest possible end date for the timespan of the documented event."@en ;
+        sh:order 3 ;
+        sh:message "LAF.24 Begin of the End"@en ;
+        pl:field "LAF.24" ;
+    ] ;
+    sh:property [
+        sh:path crm:P82b_end_of_the_end ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+        sh:name "End of the End"@en ;
+        sh:description "This field is used to record the latest possible end date for the timespan of the documented event."@en ;
+        sh:order 4 ;
+        sh:message "LAF.26 End of the End"@en ;
+        pl:field "LAF.26" ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E55_Type ;
+        sh:name "Timespan Type"@en ;
+        sh:description "This field is used to record the formal type of the timespan of the documented event."@en ;
+        sh:order 5 ;
+        sh:message "LAF.48 Timespan Type"@en ;
+        pl:field "LAF.48" ;
+    ] ;
+    sh:property [
+        sh:path crm:P191_had_duration ;
+        sh:class crm:E54_Dimension ;
+        sh:node <shapes/SRDC.5> ;
+        sh:name "Duration of Timespan"@en ;
+        sh:description "This field is used to link an instance of timespan with an instance of dimension which describes the temporal duration of the timespan of the documented event."@en ;
+        sh:order 6 ;
+        sh:message "LAF.22 Duration of Timespan"@en ;
+        pl:field "LAF.22" ;
+    ] ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:class crm:E33_E41_Linguistic_Appellation ;
+        sh:node <shapes/SRDC.9> ;
+        sh:name "Name for Timespan"@en ;
+        sh:description "This field is used to link to a name attributed to the timespan of the documented event."@en ;
+        sh:order 7 ;
+        sh:message "LAF.49 Name for Timespan"@en ;
+        pl:field "LAF.49" ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:or ( [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:node <shapes/SRDC.2> ;
+        ] [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:node <shapes/SRDC.10> ;
+        ] [
+            sh:nodeKind sh:IRI ;
+            sh:class crm:E33_Linguistic_Object ;
+        ] ) ;
+        sh:message "crm:P67i_is_referred_to_by: a value must be one of Statement about Timespan (LAF.47), Timespan Specific Citation (SRDF.840), Timespan Source Reference (SRDF.846)"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P141i_was_assigned_by ;
+        sh:class crm:E13_Attribute_Assignment ;
+        sh:node <shapes/SRDC.4> ;
+        sh:name "Timespan Attribute Assignment"@en ;
+        sh:description "This field is used to indicate the details of the data assignment of this timespan to the documented event."@en ;
+        sh:order 11 ;
+        sh:message "SRDF.362 Timespan Attribute Assignment"@en ;
+        pl:field "SRDF.362" ;
+    ] ;
+    .
+
+<shapes/SRDC.14>
+    a sh:NodeShape ;
+    sh:class crm:E42_Identifier ;
+    sh:name "Identifier"@en ;
+    pl:collection "SRDC.14" ;
+    sh:property [
+        sh:path crm:P190_has_symbolic_content ;
+        sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+        sh:name "Identifier"@en ;
+        sh:description "This field is used to record an identifier attributed to the documented entity."@en ;
+        sh:order 1 ;
+        sh:message "LAF.10 Identifier"@en ;
+        pl:field "LAF.10" ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:in ( <https://vocab.getty.edu/aat/300404012> ) ;
+        sh:class crm:E55_Type ;
+        sh:name "Identifier Type"@en ;
+        sh:description "This field is used to record the type of the identifier attributed to the documented entity."@en ;
+        sh:order 2 ;
+        sh:message "LAF.9 Identifier Type"@en ;
+        pl:field "LAF.9" ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E33_Linguistic_Object ;
+        sh:name "Source Reference Work for Identifier"@en ;
+        sh:description "This field is used to link to a source text in which the identifier denoting the documented entity is used."@en ;
+        sh:order 3 ;
+        sh:message "LAF.45 Source Reference Work for Identifier"@en ;
+        pl:field "LAF.45" ;
+    ] ;
+    sh:property [
+        sh:path crm:P141i_was_assigned_by ;
+        sh:class crm:E13_Attribute_Assignment ;
+        sh:node <shapes/SRDC.4> ;
+        sh:name "Identifier Data Assignment"@en ;
+        sh:description "This field is used to indicate the details of the data assignment of this identifier to the documented object."@en ;
+        sh:order 4 ;
+        sh:message "LAF.434 Identifier Data Assignment"@en ;
+        pl:field "LAF.434" ;
+    ] ;
+    .
+
+<shapes/SRDC.2>
+    a sh:NodeShape ;
+    sh:class crm:E33_Linguistic_Object ;
+    sh:name "Statement"@en ;
+    pl:collection "SRDC.2" ;
+    sh:property [
+        sh:path crm:P190_has_symbolic_content ;
+        sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+        sh:name "Statement"@en ;
+        sh:description "This field is used to record the actual textual content of the statement describing the documented entity."@en ;
+        sh:order 1 ;
+        sh:message "LAF.15 Statement"@en ;
+        pl:field "LAF.15" ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:nodeKind sh:IRI ;
+        sh:node [
+            sh:class crm:E55_Type ;
+            sh:property [
+                sh:path crm:P2_has_type ;
+                sh:nodeKind sh:IRI ;
+                sh:class crm:E55_Type ;
+                sh:name "Statement Type Metatype"@en ;
+                sh:description "This field is used to record the type of the formal type of the statement made about the documented entity."@en ;
+                sh:order 3 ;
+                sh:message "LAF.464 Statement Type Metatype"@en ;
+                pl:field "LAF.464" ;
+            ] ;
+        ] ;
+        sh:name "Statement Type"@en ;
+        sh:description "This field is used to record the formal type of the statement made about the documented entity."@en ;
+        sh:order 2 ;
+        sh:message "LAF.14 Statement Type"@en ;
+        pl:field "LAF.14" ;
+    ] ;
+    sh:property [
+        sh:path crm:P72_has_language ;
+        sh:nodeKind sh:IRI ;
+        sh:class crm:E56_Language ;
+        sh:name "Statement Language"@en ;
+        sh:description "This field is used to record the language of the statement describing the documented entity."@en ;
+        sh:order 4 ;
+        sh:message "LAF.16 Statement Language"@en ;
+        pl:field "LAF.16" ;
+    ] ;
+    sh:property [
+        sh:path crm:P94i_was_created_by ;
+        sh:node [
+            sh:class crm:E65_Creation ;
+            sh:property [
+                sh:path crm:P14_carried_out_by ;
+                sh:nodeKind sh:IRI ;
+                sh:class crm:E39_Actor ;
+                sh:name "Statement Creation Author"@en ;
+                sh:description "This field is used to record the author of a statement given of the documented object."@en ;
+                sh:order 5 ;
+                sh:message "SRDF.191 Statement Creation Author"@en ;
+                pl:field "SRDF.191" ;
+            ] ;
+            sh:property [
+                sh:path crm:P4_has_time-span ;
+                sh:class crm:E52_Time-Span ;
+                sh:node <shapes/SRDC.1> ;
+                sh:name "Statement Creation Timespan"@en ;
+                sh:description "This field is used to link to a statement which describes the documented entity to a time-span recording its authorship."@en ;
+                sh:order 6 ;
+                sh:message "SRDF.192 Statement Creation Timespan"@en ;
+                pl:field "SRDF.192" ;
+            ] ;
+            sh:property [
+                sh:path crm:P16_used_specific_object ;
+                sh:nodeKind sh:IRI ;
+                sh:class crm:E33_Linguistic_Object ;
+                sh:name "Statement Creation Source Used"@en ;
+                sh:description "This field is used to link to a statement which describes the documented entity to a source reference."@en ;
+                sh:order 7 ;
+                sh:message "SRDF.333 Statement Creation Source Used"@en ;
+                pl:field "SRDF.333" ;
+            ] ;
+        ] ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:or ( [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:node <shapes/SRDC.10> ;
+        ] [
+            sh:nodeKind sh:IRI ;
+            sh:class crm:E33_Linguistic_Object ;
+        ] ) ;
+        sh:message "crm:P67i_is_referred_to_by: a value must be one of Statement Specific Citation (SRDF.804), Source Reference Work for Statement (LAF.55)"@en ;
+    ] ;
+    .
+
