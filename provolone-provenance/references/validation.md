@@ -1,12 +1,20 @@
 # PROVOLONE validation
 
-Validate PROVOLONE metadata with the SHACL shapes in `../shapes/`. The shapes are generated from the PROVOLONE models in Pletka; do not edit them by hand.
+Validate PROVOLONE metadata with the SHACL shapes in `../shapes/`. The shapes are the PROVOLONE models downloaded from Pletka; do not edit them by hand.
 
-## Shape file
+## Shape files
 
-`shapes/pletka.shapes.ttl` is the only shape file. It has one NodeShape per Pletka model and one property shape per field the model uses. **`scripts/validate.py` loads every `*.ttl` file in `shapes/`.**
+`shapes/` holds 18 `*.shacl.ttl` files, one per Pletka model group, downloaded from Pletka. Each has the NodeShape(s) of the model (with its `sh:targetClass`) and the shapes of the nested nodes it references. **`scripts/validate.py` loads every `*.ttl` file in `shapes/`.**
 
-How it is generated, which export files it reads, and what it does not cover (several models have no target class, and many step links and collections have no constraints yet) are described in [`pletka-shacl-generation.md`](pletka-shacl-generation.md).
+| Group | Files |
+| --- | --- |
+| Entities | `Digital Object`, `Group`, `Person`, `Place`, `Project`, `Service`, `Software` |
+| Pipeline steps | `Digital Reading - Data Analysis`, `- Data Transformation`, `- Labeling`, `- Model Training`, `- Prediction` |
+| Enrichments (propositional statuses) | `Enrichment - Classification`, `- Similarity`, `- GeoReferencing - Creation Place`, `- GeoReferencing - Generic`, `- Image Segmentation - by Referent Classification`, `- Attributed Dimension` |
+
+Shape IRIs follow the Pletka model ids (`<shapes/PROM.10>`, nested nodes `<shapes/SRDC.5>`). A `#` comment at the top of a file lists shapes whose alternative branches cannot be told apart by class or fixed value.
+
+`scripts/pletka_to_shacl.py` can generate comparable shapes from a Pletka export, but it is a maintainer tool and its output is not part of `shapes/`. See [`pletka-shacl-generation.md`](pletka-shacl-generation.md).
 
 Constraints are on RDF classes and properties, not JSON-LD aliases (e.g. `aaao:ZE17_Digital_Reading`, not `DigitalReading`). The JSON-LD terms come from [provolone-context.jsonld](https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld). Run validation (below) against a sample document before committing new shapes.
 
@@ -52,7 +60,7 @@ For TriG, `validate.py` validates the union of all named graphs. Report violatio
 python scripts/validate.py --help
 
 # Custom shapes directory or single file
-python scripts/validate.py --shapes shapes/pletka.shapes.ttl data.ttl
+python scripts/validate.py --shapes "shapes/Project.shacl.ttl" data.ttl
 
 # Write SHACL report to a file
 python scripts/validate.py --report report.ttl data.jsonld

@@ -1,10 +1,10 @@
 # Generating SHACL shapes from Pletka
 
-`scripts/pletka_to_shacl.py` turns a Pletka project export (a directory of CSV files) into `shapes/pletka.shapes.ttl`. It is a maintainer tool: agents and users validate against the committed shapes and do not run it. For how to validate, see `validation.md`.
+`scripts/pletka_to_shacl.py` turns a Pletka project export (a directory of CSV files) into a single SHACL file, `pletka.shapes.ttl`. It is a maintainer tool: the shapes in `shapes/` are the 18 `*.shacl.ttl` files downloaded from Pletka, not this script's output, and agents and users do not run it. Use it to compare the export with the downloaded shapes. Do not write its output into `shapes/`, because `scripts/validate.py` loads every `*.ttl` file there and would apply both sets. For how to validate, see `validation.md`.
 
 ```bash
-python scripts/pletka_to_shacl.py path/to/PRO-annotation-export            # write shapes/pletka.shapes.ttl
-python scripts/pletka_to_shacl.py path/to/PRO-annotation-export --check    # exit 1 if the file is out of date
+python scripts/pletka_to_shacl.py path/to/PRO-annotation-export            # write ./pletka.shapes.ttl
+python scripts/pletka_to_shacl.py path/to/PRO-annotation-export --check    # exit 1 if ./pletka.shapes.ttl is out of date
 ```
 
 Options: `--output FILE`, `--target MODEL=CLASS` (repeatable), `--namespace PREFIX=IRI` (repeatable), `--severity violation|warning|info`. The script prints a report of everything it could not turn into a constraint. Errors in the export (unknown model or field, unparsable path, unknown prefix) stop the run without touching the output file.
@@ -79,13 +79,13 @@ Both are problems in the data in Pletka, not in the script.
 - [#1](https://github.com/swiss-art-research-net/provolone-provenance-skill/issues/1): wrong description on PROF.2 (copied from PROF.3), empty descriptions on PROF.14, 21, 22 and 23, and a typo in the PROF.14 name. The generated shapes are not affected, because the script uses the model row's description.
 - [#2](https://github.com/swiss-art-research-net/provolone-provenance-skill/issues/2): `annotation-ontologies.csv` has no `ontology_uri` for AAAo, CRMdig, CRMpe and four other ontologies. Once it does, the script should read the namespaces from the export and keep the built-in table only as a fallback.
 
-## Checks run on the current output
+## Checks run on the generated output (before the downloaded shapes replaced it)
 
 - Validated the 10 `aaao:ZE4_Classificatory_Status` nodes of the GRP sample (`pipeline_provenance_sample.jsonld`) with pyshacl. Everything conforms except the PROM.10 requirement `ZP13 → crm:P2_has_type` (`PROF.21`), which the sample does not state. Removing `ZP12` from one status triggers the expected `minCount` violations on `PROF.5` and `PROF.6`.
-- `--check` reports the committed file as up to date after regeneration. It compares the graphs (isomorphism), not the text, so the header date does not matter.
+- `--check` reports the generated file as up to date after regeneration. It compares the graphs (isomorphism), not the text, so the header date does not matter.
 
 ## Regenerating
 
 1. Change the model in Pletka and export the project.
 2. Rerun the script and read its report.
-3. Validate a sample document (`scripts/validate.py`) before committing the new shapes.
+3. To update the shipped shapes, download the new `*.shacl.ttl` files from Pletka into `shapes/`, then validate a sample document (`scripts/validate.py`) before committing.

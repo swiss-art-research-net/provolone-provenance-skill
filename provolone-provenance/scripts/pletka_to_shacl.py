@@ -27,8 +27,7 @@ from rdflib.collection import Collection
 from rdflib.compare import isomorphic
 from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SH, XSD
 
-SKILL_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_OUTPUT = SKILL_ROOT / "shapes" / "pletka.shapes.ttl"
+DEFAULT_OUTPUT = Path("pletka.shapes.ttl")
 SHAPES_NS = "https://vocabulary.swissartresearch.net/provolone/shapes/"
 SHAPES = Namespace(SHAPES_NS)
 
