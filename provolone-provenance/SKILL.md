@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python 3.10+ and network access for SHACL validation (pip install -r scripts/requirements.txt). Compatible with Agent Skills clients including Claude Code, OpenCode, and Cursor.
 metadata:
   author: SARI / University of Zurich
-  version: "0.2.0"
+  version: "0.3.0"
   project: ARDEAH
 ---
 
