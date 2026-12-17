@@ -1,0 +1,100 @@
+name: Recipe examples
+
+on:
+  push:
+    paths:
+      - "provolone-provenance/examples/recipes/**"
+      - "provolone-provenance/shapes/**"
+      - "provolone-provenance/references/creation.md"
+      - "provolone-provenance/scripts/**"
+      - ".github/workflows/recipes.yml"
+  pull_request:
+    paths:
+      - "provolone-provenance/examples/recipes/**"
+      - "provolone-provenance/shapes/**"
+      - "provolone-provenance/references/creation.md"
+      - "provolone-provenance/scripts/**"
+      - ".github/workflows/recipes.yml"
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      docs_ref:
+        description: "Branch, tag or commit of swiss-art-research-net/docs to sync from"
+        default: master
+        required: false
+
+defaults:
+  run:
+    working-directory: provolone-provenance
+
+jobs:
+  check:
+    name: Validate examples against the shapes
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: provolone-provenance/scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - name: Validate examples
+        run: python scripts/check_examples.py
+
+  sync:
+    name: Sync examples from the docs repository
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      DOCS_REF: ${{ github.event.inputs.docs_ref || 'master' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: provolone-provenance/scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - name: Fetch recipes and contexts from the docs repository
+        run: python scripts/sync_recipes.py --ref "$DOCS_REF"
+      - name: Validate the synced examples
+        id: check
+        continue-on-error: true
+        run: python scripts/check_examples.py 2>&1 | tee "$RUNNER_TEMP/check.log"
+        shell: bash
+      - name: Summarise the check
+        id: summary
+        shell: bash
+        run: |
+          {
+            echo "body<<EOF"
+            echo "Synced from \`swiss-art-research-net/docs@${DOCS_REF}\` by \`scripts/sync_recipes.py\`."
+            echo
+            if [ "${{ steps.check.outcome }}" = "success" ]; then
+              echo "\`scripts/check_examples.py\`: all examples match the manifest."
+            else
+              echo "\`scripts/check_examples.py\` **failed**. Update \`examples/recipes/manifest.json\` (new or changed recipes, known violations that no longer occur) or fix the recipe in the docs repository before merging."
+              echo
+              echo '```'
+              grep -E '^(FAIL|  )' "$RUNNER_TEMP/check.log" | head -40 || true
+              echo '```'
+            fi
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+      - name: Open a pull request when the examples changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: sync-recipes
+          commit-message: "Sync recipe examples from the docs repository"
+          title: "Sync recipe examples from the docs repository"
+          body: ${{ steps.summary.outputs.body }}
+          add-paths: |
+            provolone-provenance/examples/recipes
+            provolone-provenance/scripts/contexts
+          delete-branch: true
