@@ -10,9 +10,10 @@ How to write PROVOLONE metadata out: which format, which JSON-LD contexts, and w
 | --- | --- |
 | **JSON-LD** (default) | Authoring and delivery. Compatible with Linked Art and the ORDEA recipes. |
 | **Turtle** | Reviewing, diffing and debugging. Shows what the JSON-LD actually means in RDF. |
+| **TriG** | Loading provenance straight into a triple store, with one named graph per provenance record. Generate it from the JSON-LD; never hand-edit it. See [TriG](#trig-named-graphs). |
 | **RDF/XML** | Delivery only, when a consumer requires it. Always generate it from the JSON-LD; never hand-edit it. |
 
-Write one default graph per file. Named graphs (TriG / N-Quads) are not used yet.
+The format is the **user's choice**: ask which ones they want (questionnaire section 2) and generate only those. JSON-LD stays the authored source, so produce it even when the delivery format is TriG. JSON-LD, Turtle and RDF/XML hold one default graph per file; only TriG uses named graphs.
 
 Convert with rdflib and check that the triple count survives the round trip:
 
@@ -25,6 +26,30 @@ assert len(Graph().parse("provenance.ttl", format="turtle")) == len(g)
 ```
 
 A matching count does not prove nothing was lost — see [undefined terms](#undefined-terms-are-dropped-silently).
+
+### TriG (named graphs)
+
+Put each **provenance record** in its own named graph: one documented pipeline run, or one step with its statuses. Leave the default graph empty. The graph IRI is `{base}graph/{slug}` (e.g. `ex:graph/prediction`), minted deterministically like other [named entities](#minting-instance-ids), so re-loading replaces the same graph. Convert the JSON-LD graph into a `Dataset` and bind the same prefixes as in the Turtle:
+
+```python
+from rdflib import Dataset, Graph, URIRef
+
+g = Graph().parse("provenance.jsonld", format="json-ld")
+ds = Dataset()
+named = ds.graph(URIRef("https://resource.swissartresearch.net/sari-image-classification/graph/prediction"))
+for triple in g:
+    named.add(triple)
+for prefix, namespace in g.namespaces():
+    ds.bind(prefix, namespace)
+ds.serialize("provenance.trig", format="trig")
+
+union = Dataset(default_union=True).parse("provenance.trig", format="trig")
+assert len(union) == len(g)
+```
+
+The triples are the same as in the Turtle; only the `<graph-iri> { … }` wrapper is added, so the Turtle guidance and the [undefined terms](#undefined-terms-are-dropped-silently) check apply unchanged.
+
+**Validate TriG through the union of its graphs.** `Graph().parse(..., format="trig")` silently loads nothing when all triples are in named graphs, and pyshacl then reports a vacuous pass. `scripts/validate.py` handles `.trig` correctly; if you call pyshacl yourself, pass `Dataset(default_union=True)` as above. SHACL results do not say which named graph a violation came from.
 
 ---
 
@@ -104,6 +129,7 @@ The base IRI is a **per-project setting**, bound to the entity prefix (`ex:` in 
 | Referential status | `ZE12` | `{base}referentialstatus/{id}` | — |
 | Similarity status | `ZE14` | `{base}similaritystatus/{id}` | — |
 | Event locative status | `ZE60` | `{base}eventlocativestatus/{id}` | — |
+| Named graph (TriG only) | — | `{base}graph/{slug}` | `ex:graph/prediction` |
 | Actor | `E39` | `{base}actor/{slug}` | `ex:actor/matteo-romanello` |
 | Type (project-local) | `E55` | `{base}type/{slug}` | `ex:type/project-lead-operator` |
 
@@ -285,5 +311,7 @@ Note how `model` and `input` both became `crmdig:L10_had_input`, and how `classi
 - [ ] Contexts are listed in order; every JSON-LD key is defined (no silently dropped terms).
 - [ ] Non-ZE4 statuses don't use `has_target`.
 - [ ] No `file://` IRIs; targets use authoritative Digital Object URIs.
-- [ ] The triple count matches across JSON-LD, Turtle and RDF/XML.
+- [ ] The format(s) delivered are the ones the user asked for.
+- [ ] The triple count matches across JSON-LD, Turtle and RDF/XML, and across the union of the named graphs in TriG.
+- [ ] TriG: one named graph per provenance record, default graph empty.
 - [ ] Then validate (Phase 4, [`validation.md`](validation.md)).

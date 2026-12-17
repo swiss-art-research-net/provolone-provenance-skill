@@ -53,6 +53,8 @@ python scripts/validate.py path/to/provenance.ttl
 python scripts/validate.py path/to/provenance.trig
 ```
 
+For TriG, `validate.py` validates the union of all named graphs. Report violations by node, not by graph: SHACL results do not name the source graph. See [`output.md`](output.md#trig-named-graphs).
+
 ### Options
 
 ```bash
