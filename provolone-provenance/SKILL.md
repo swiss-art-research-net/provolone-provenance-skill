@@ -193,8 +193,6 @@ The reference examples cover labelling, training, prediction, transformation, an
 
 - **`references/validation.md`** — SHACL shapes for PROVOLONE models, target-class conventions, common conformance issues and their fixes, and guidance on partial-coverage validation (PROVOLONE shapes may not cover every field — use complementary SPARQL checks for completeness).
 
-- **`references/pletka-shacl-generation.md`** — Maintainer guide to generating comparison SHACL shapes from a Pletka export (the shipped shapes are downloaded, not generated): which CSV files and columns are read, how fields become constraints, target-class rules, and what is not covered.
-
 - **`shapes/`** — SHACL shapes: 18 `*.shacl.ttl` files (entities, pipeline steps, enrichments) downloaded from Pletka. Do not edit by hand.
 
 - **`scripts/validate.py`** — Validates JSON-LD / Turtle / TriG against all `shapes/*.ttl` files. See `scripts/requirements.txt`.

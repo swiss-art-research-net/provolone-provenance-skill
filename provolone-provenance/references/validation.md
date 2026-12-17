@@ -14,8 +14,6 @@ Validate PROVOLONE metadata with the SHACL shapes in `../shapes/`. The shapes ar
 
 Shape IRIs follow the Pletka model ids (`<shapes/PROM.10>`, nested nodes `<shapes/SRDC.5>`). A `#` comment at the top of a file lists shapes whose alternative branches cannot be told apart by class or fixed value.
 
-`scripts/pletka_to_shacl.py` can generate comparable shapes from a Pletka export, but it is a maintainer tool and its output is not part of `shapes/`. See [`pletka-shacl-generation.md`](pletka-shacl-generation.md).
-
 Constraints are on RDF classes and properties, not JSON-LD aliases (e.g. `aaao:ZE17_Digital_Reading`, not `DigitalReading`). The JSON-LD terms come from [provolone-context.jsonld](https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld). Run validation (below) against a sample document before committing new shapes.
 
 ## Required ontologies
