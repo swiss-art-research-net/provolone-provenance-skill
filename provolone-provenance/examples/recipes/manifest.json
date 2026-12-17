@@ -3,8 +3,8 @@
   "source": {
     "repo": "swiss-art-research-net/docs",
     "path": "docs/ordea-report/4_provolone_recipes.md",
-    "ref": "update-provolone-examples",
-    "commit": "fa851d400b9c0a71ef583b8191ecea2eea906188"
+    "ref": "master",
+    "commit": "7d8a5bc3f511c1ca565d10620ae3ad9ba650d1d2"
   },
   "examples": [
     {
@@ -134,13 +134,11 @@
       "file": "image-segmentation.jsonld",
       "recipe": "Image segmentation",
       "anchor": "image-segmentation",
-      "status": "pending",
+      "status": "validated",
       "shapes": [
         "PROM.19"
       ],
-      "expect": "pending",
-      "replacement": "pending/image-segmentation.jsonld",
-      "note": "The docs example does not conform to the shapes. The revised snippet in pending/ conforms (store report segmentation-recipe-validation.md) but is not yet in the docs; remove pending/ once the docs have it."
+      "expect": "conforms"
     }
   ]
 }

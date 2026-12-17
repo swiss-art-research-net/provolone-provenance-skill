@@ -28,11 +28,11 @@ Use this table to decide whether the task is covered. Anything marked *none* (or
 | [Data analysis step](#data-analysis-step) | PROM.6 | `data-analysis-step.jsonld` | skeleton |
 | [Image classification](#image-classification) | PROM.10 | `image-classification.jsonld` | validated |
 | [Image similarity](#image-similarity) | PROM.11 | `image-similarity-detection.jsonld` | validated, known violation |
-| [Image segmentation](#image-segmentation) | PROM.19 | `image-segmentation.jsonld` | pending |
+| [Image segmentation](#image-segmentation) | PROM.19 | `image-segmentation.jsonld` | validated |
 | [Image geo-referencing](#image-geo-referencing) | PROM.13, PROM.18 | none | no recipe |
 | [Colour scheme extraction](#colour-scheme-extraction) | none | none | no recipe, no shape |
 
-Status meanings: **validated** = the example conforms to all shapes; **validated, known violation** = it fails only for a recorded shape issue (the manifest names the issue); **skeleton** = the recipe is a placeholder; **pending** = the docs example does not conform yet and a validated replacement is waiting in `examples/recipes/pending/`; **no recipe** = nothing to copy.
+Status meanings: **validated** = the example conforms to all shapes; **validated, known violation** = it fails only for a recorded shape issue (the manifest names the issue); **skeleton** = the recipe is a placeholder; **no recipe** = nothing to copy.
 
 ## Decision tree
 
@@ -183,19 +183,17 @@ Shape PROM.11, class `aaao:ZE14_Similarity_Status`. Example: [`image-similarity-
 
 ### Image segmentation
 
-Shape PROM.19, class `aaao:ZE12_Referential_Status`. **Pending:** the docs example does not conform yet. A validated replacement is in [`examples/recipes/pending/image-segmentation.jsonld`](../examples/recipes/pending/image-segmentation.jsonld); it will replace the docs example, after which the sync brings it into `examples/recipes/`.
+Shape PROM.19, class `aaao:ZE12_Referential_Status`. Example: [`image-segmentation.jsonld`](../examples/recipes/image-segmentation.jsonld).
 
 | Field | Pletka id | JSON-LD key | Required |
 | --- | --- | --- | --- |
 | Reference relation | PROF.29 | `aaao:ZP37_ascribes_referential_relation` = `crm:P67_refers_to` | ★ and the switch |
 | Referenced classification | PROF.31 | `aaao:ZP36_ascribes_referent` (a `Type`) | ★ |
-| Source | PROF.27 | `aaao:ZP35_has_referential_subject` | |
+| Source (the docs recipe calls it Target) | PROF.27 | `aaao:ZP35_has_referential_subject` | |
 | Reference relation mode | PROF.30 | `aaao:ZP38_ascribes_referential_mode` | |
 | Confidence score | PROF.2 | `aaao:ZP122_has_ascribed_dimension` | |
 | Timestamp | LAF.25 | `timespan` | |
-| Is produced by | PROF.7 | `aaao:ZP42i_was_intentionally_initiated_by` | |
-
-The recipe text marks Timestamp, Target and Is-produced-by "(mandatory)"; the shape does not require them.
+| Is produced by | PROF.7 | `is_produced_by` (`aaao:ZP42i_was_intentionally_initiated_by`) | |
 
 ### Image geo-referencing
 

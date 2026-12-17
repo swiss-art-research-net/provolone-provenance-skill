@@ -54,7 +54,6 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     └── examples/
         ├── grp-image-classification-questionnaire.md
         └── recipes/                  # validated JSON-LD examples + manifest.json
-            └── pending/              # validated replacements not yet in the docs
 ```
 
 ## Installing the skill
@@ -153,7 +152,7 @@ python scripts/check_examples.py                        # validate every example
 | --- | --- |
 | `conforms` | any violation fails the check |
 | `known_violations` | the listed `shape` + `component` pairs must occur, and nothing else; each lists the Pletka issues behind it. When the issue is fixed the check fails with "no longer occurs", so remove the entry |
-| `pending` | the docs example does not conform yet; the `replacement` in `examples/recipes/pending/` is validated instead. When the docs catch up, sync, switch the entry to `conforms`, and delete the replacement |
+| `pending` | the docs example does not conform yet; a validated `replacement` kept in `examples/recipes/pending/` is checked instead (none at the moment). When the docs catch up, sync, switch the entry to `conforms`, and delete the replacement |
 
 The script also fails when the shape an entry names would not apply to the example (for the status shapes the switch relation must be present), so a pass cannot be vacuous. Each entry's `anchor` must be a heading in `references/creation.md`.
 

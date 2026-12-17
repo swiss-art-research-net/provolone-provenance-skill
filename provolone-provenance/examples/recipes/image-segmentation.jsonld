@@ -5,9 +5,18 @@
     ],
     "@graph": [
         {
-            "id": "ex:digitalreading/1234",
+            "id": "ex:digitalreading/192021",
             "type": "DigitalReading",
-            "_label": "Segmentation process",
+            "identified_by": {
+                "type": "Name",
+                "id": "ex:digitalreading/192021/appellation/1",
+                "content": "Segmentation process"
+            },
+            "referred_to_by": {
+                "type": "LinguisticObject",
+                "id": "ex:digitalreading/192021/linguisticobject/1",
+                "content": "Segmentation of image cms-147471 into a region starting at pixel (8083, 2548) and measuring 1072 x 1810 pixels."
+            },
             "classified_as": {
                 "id": "https://vocabulary.swissartresearch.net/provolone/ImageSegmentation",
                 "type": "Type",
@@ -16,32 +25,61 @@
             "input": {
                 "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471",
                 "type": "DigitalObject",
-                "_label": "Original image"
+                "identified_by": [
+                    {
+                        "type": "Name",
+                        "id": "ex:digitalobject/cms-147471/appellation/1",
+                        "content": "Image cms-147471"
+                    },
+                    {
+                        "type": "Identifier",
+                        "id": "ex:digitalobject/cms-147471/appellation/2",
+                        "content": "cms-147471"
+                    }
+                ],
+                "referred_to_by": {
+                    "type": "LinguisticObject",
+                    "id": "ex:digitalobject/cms-147471/linguisticobject/1",
+                    "content": "Image cms-147471, the original image segmented in the GTA example."
+                }
             },
             "output": {
                 "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471/8083,2548,1072,1810/800,/0/default.jpg",
                 "type": "DigitalObject",
-                "_label": "Segmented image",
+                "identified_by": [
+                    {
+                        "type": "Name",
+                        "id": "ex:digitalobject/cms-147471-segment/appellation/1",
+                        "content": "Segment of image cms-147471"
+                    },
+                    {
+                        "type": "Identifier",
+                        "id": "ex:digitalobject/cms-147471-segment/appellation/2",
+                        "content": "cms-147471/8083,2548,1072,1810"
+                    }
+                ],
+                "referred_to_by": {
+                    "type": "LinguisticObject",
+                    "id": "ex:digitalobject/cms-147471-segment/linguisticobject/1",
+                    "content": "Region of image cms-147471 starting at pixel (8083, 2548) and measuring 1072 x 1810 pixels."
+                },
                 "crm:P165i_is_incorporated_in": {
                     "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471"
                 }
             }
         },
         {
-            "id": "ex:similaritystatus/1234",
+            "id": "ex:similaritystatus/5678",
             "type": "aaao:ZE14_Similarity_Status",
             "_label": "Similarity relation between segment and original",
             "is_produced_by": {
-                "id": "ex:digitalreading/1234",
-                "type": "DigitalReading"
+                "id": "ex:digitalreading/192021"
             },
             "aaao:ZP43_has_similarity_subject": {
-                "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471/8083,2548,1072,1810/800,/0/default.jpg",
-                "type": "DigitalObject"
+                "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471/8083,2548,1072,1810/800,/0/default.jpg"
             },
             "aaao:ZP44_ascribes_similarity_target": {
-                "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471",
-                "type": "DigitalObject"
+                "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471"
             },
             "aaao:ZP45_ascribes_similarity_relation": {
                 "id": "ex:type/derivative",
@@ -54,20 +92,23 @@
             "type": "aaao:ZE12_Referential_Status",
             "_label": "Feature element of segment",
             "is_produced_by": {
-                "id": "ex:digitalreading/1234",
-                "type": "DigitalReading"
+                "id": "ex:digitalreading/192021"
             },
             "aaao:ZP35_has_referential_subject": {
-                "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471/8083,2548,1072,1810/800,/0/default.jpg",
-                "type": "DigitalObject"
+                "id": "https://iiif.gta.arch.ethz.ch/iiif/2/cms-147471/8083,2548,1072,1810/800,/0/default.jpg"
             },
             "aaao:ZP36_ascribes_referent": {
                 "id": "ex:type/feature-type",
                 "type": "Type",
                 "_label": "feature type"
             },
+            "aaao:ZP37_ascribes_referential_relation": {
+                "id": "crm:P67_refers_to",
+                "type": "Type"
+            },
             "aaao:ZP38_ascribes_referential_mode": {
-                "id": "crm:P138_represents"
+                "id": "crm:P138_represents",
+                "type": "Type"
             }
         }
     ]
