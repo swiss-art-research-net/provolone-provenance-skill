@@ -98,7 +98,7 @@ Open **`references/creation.md`** and use the template(s) matching the step type
 
 ### Phase 3 — Serialize / output
 Open **`references/output.md`** for:
-- Output formats (JSON-LD default, Turtle for review, RDF/XML for delivery) and round-trip checks
+- Output formats (JSON-LD default, Turtle for review, TriG for triple stores, RDF/XML for delivery; the user chooses) and round-trip checks
 - JSON-LD contexts and their pitfalls (type-scoped ZE4 context, silently dropped undefined terms)
 - URI templates per entity type and child node, and rules for minting deterministic IDs
 - The template-plus-generator pattern for large outputs
@@ -126,7 +126,7 @@ Open **`references/validation.md`** for SHACL shapes and conformance checks. Sha
 | Model a colour-scheme extraction result              | `references/creation.md#colour-scheme-extraction` |
 | Date a step or assertion / derive timestamps         | `references/timestamps-and-urls.md#timestamps`   |
 | Link resources online / replace local or `file://` paths | `references/timestamps-and-urls.md#online-urls-instead-of-local-files` |
-| Serialize / pick output format                       | `references/output.md`                           |
+| Serialize / pick output format (JSON-LD, Turtle, TriG, RDF/XML) | `references/output.md` |
 | Validate / interpret SHACL report                    | `references/validation.md`                       |
 | Pipeline, step, or output kind not in the table above | [Undocumented pipelines and steps](#undocumented-pipelines-and-steps) below |
 
@@ -158,7 +158,7 @@ The reference examples cover labelling, training, prediction, transformation, an
 - **URLs:** resources get a URL `Identifier` (id `<node-id>/url`) alongside their relative local path, preferring PIDs and commit-pinned permalinks; `has_target` uses the authoritative Digital Object URI. No `file://` IRIs.
 - **Confidence scores:** numeric, modelled as `E54 Dimension` (never as strings)
 - **Step linking:** `<TODO — `has_dependency` / `P20_had_specific_purpose` / project-specific property>`
-- **Default output format:** JSON-LD; Turtle for review; RDF/XML generated for delivery when required. No named graphs yet.
+- **Default output format:** JSON-LD; Turtle for review; RDF/XML generated for delivery when required. TriG (one named graph per provenance record) when the user wants to load into a triple store. Ask which formats they want; don't assume.
 
 ---
 
@@ -189,7 +189,7 @@ The reference examples cover labelling, training, prediction, transformation, an
 
 - **`references/timestamps-and-urls.md`** — Modelling time-spans for steps and assertions, ranking timestamp evidence (logs → embedded metadata → elapsed time → platform → git → mtimes), outer bounds and timezones; adding URL identifiers, choosing stable URLs, resolving `has_target` to Digital Object URIs, and a checklist.
 
-- **`references/output.md`** — Output formats (JSON-LD, Turtle, RDF/XML), JSON-LD contexts and their pitfalls, URI templates per entity type and child node, ID-minting rules, the template-plus-generator pattern for large outputs, and a worked JSON-LD/Turtle example.
+- **`references/output.md`** — Output formats (JSON-LD, Turtle, TriG, RDF/XML), JSON-LD contexts and their pitfalls, URI templates per entity type and child node, ID-minting rules, the template-plus-generator pattern for large outputs, and a worked JSON-LD/Turtle example.
 
 - **`references/validation.md`** — SHACL shapes for PROVOLONE models, target-class conventions, common conformance issues and their fixes, and guidance on partial-coverage validation (PROVOLONE shapes may not cover every field — use complementary SPARQL checks for completeness).
 

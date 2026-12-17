@@ -25,7 +25,7 @@ Use this questionnaire before generating any PROVOLONE metadata. It collects the
 
 - **One-sentence purpose** — What is the pipeline expected to do?
 - **Coverage** — Full pipeline or a subset of steps? Which steps?
-- **Output format** — JSON-LD, Turtle, TriG, N-Quads?
+- **Output format** — JSON-LD (default), Turtle, TriG (named graphs, for loading into a triple store), RDF/XML? The user's choice; ask, don't assume. See [`output.md`](output.md#formats).
 - **Validation** — Should the result be validated against SHACL shapes?
 - **IRIs** — Are entity IRIs already minted, or do they need to be generated?
 
@@ -254,7 +254,7 @@ Before moving to Phase 2, confirm:
 - [ ] Each step has begin/end evidence with source and assumptions noted
 - [ ] Each resource has a relative local path and a stable URL (or is flagged as not online)
 - [ ] Prediction steps have a section 7 block (status class, scope, target IRI strategy)
-- [ ] Output format and validation requirement are decided
+- [ ] Output format(s) chosen by the user (JSON-LD, Turtle, TriG, RDF/XML) and validation requirement are decided
 - [ ] IRI strategy is decided (existing vs to be minted)
 - [ ] Steps or outputs not covered by the reference examples are flagged to the user, with partial coverage acknowledged
 

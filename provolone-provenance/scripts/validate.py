@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from pyshacl import validate
-from rdflib import Graph
+from rdflib import Dataset, Graph
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SHAPES_DIR = SKILL_ROOT / "shapes"
@@ -35,6 +35,19 @@ def _guess_format(path: Path) -> str:
     if suffix == ".nt":
         return "nt"
     raise ValueError(f"Unsupported file extension: {path}")
+
+
+def load_data(path: Path) -> Graph:
+    fmt = _guess_format(path)
+    if fmt not in {"trig", "nquads"}:
+        return Graph().parse(path, format=fmt)
+    # A plain Graph drops named-graph content (0 triples, vacuous conformance).
+    dataset = Dataset(default_union=True)
+    dataset.parse(path, format=fmt)
+    graph = Graph()
+    for triple in dataset.triples((None, None, None)):
+        graph.add(triple)
+    return graph
 
 
 def load_shapes(shapes: Path) -> Graph:
@@ -124,9 +137,8 @@ def main() -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    data_graph = Graph()
     try:
-        data_graph.parse(args.data, format=_guess_format(args.data))
+        data_graph = load_data(args.data)
     except Exception as exc:  # noqa: BLE001
         print(f"error: could not parse {args.data}: {exc}", file=sys.stderr)
         return 1

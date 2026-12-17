@@ -143,7 +143,7 @@ This skill targets CIDOC-CRM / CRMdig / AAAo provenance for pipeline documentati
 - [x] Add a SPDX license and update `license` in `SKILL.md` frontmatter
 - [ ] Complete `references/creation.md` (metadata templates by step type)
 - [x] Complete `references/output.md` (serialization, URI templates)
-- [ ] Decide on named graphs (TriG / N-Quads) and document them in `references/output.md`
+- [x] Document named graphs (TriG) in `references/output.md`
 - [ ] Add `skills-ref validate` to CI to check frontmatter and folder naming
 - [ ] Test skill discovery and invocation on Claude Code and OpenCode
 - [ ] Add a short description variant (≤200 chars) for Claude.ai web uploads
