@@ -60,6 +60,8 @@ Every step is one of:
 
 Steps in a pipeline are linked via dependency properties so the chain can be reconstructed.
 
+Data analysis steps are not settled yet: the ORDEA recipe currently uses `aaao:ZE62 Digital Analysis` (the docs' current choice, not confirmed) and the vocabulary has no analysis step type. See [creation.md](references/creation.md#data-analysis-step) and tell the user which class you used.
+
 > **Key decision rule:** if the step's output makes a claim *about* the input (e.g., "this image is a landscape"), it is `ZE17`. If it merely transforms or moves data without claiming anything about its content, it is `D7`.
 
 <!-- TODO (skill author): add any project-specific rule-of-thumb cases that come up repeatedly -->
@@ -92,7 +94,7 @@ Open **`references/capture-intent.md`** and work through the pipeline provenance
 A filled example is in **`examples/grp-image-classification-questionnaire.md`**.
 
 ### Phase 2 — Create the metadata
-Open **`references/creation.md`** and use the template(s) matching the step type and (if applicable) the propositional status. Each template lists required and optional fields with their CIDOC-CRM / CRMdig / AAAo mappings. Model time-spans and URL identifiers as in **`references/timestamps-and-urls.md`**.
+Open **`references/creation.md`**, check its [coverage table](references/creation.md#coverage), and use the template(s) matching the step type and (if applicable) the propositional status. Each template lists required and optional fields with their CIDOC-CRM / CRMdig / AAAo mappings and links to a validated JSON-LD example in **`examples/recipes/`**. Model time-spans and URL identifiers as in **`references/timestamps-and-urls.md`**.
 
 <!-- TODO (skill author): note any field-level conventions specific to your project (e.g., required vs. optional, naming) -->
 
@@ -122,8 +124,8 @@ Open **`references/validation.md`** for SHACL shapes and conformance checks. Sha
 | Model an image classification result                 | `references/creation.md#image-classification`    |
 | Model an image similarity result                     | `references/creation.md#image-similarity`        |
 | Model an image segmentation result                   | `references/creation.md#image-segmentation`      |
-| Model a geo-referencing result                       | `references/creation.md#image-geo-referencing`   |
-| Model a colour-scheme extraction result              | `references/creation.md#colour-scheme-extraction` |
+| Model a geo-referencing result (no recipe yet)       | `references/creation.md#image-geo-referencing`   |
+| Model a colour-scheme extraction result (no recipe yet) | `references/creation.md#colour-scheme-extraction` |
 | Date a step or assertion / derive timestamps         | `references/timestamps-and-urls.md#timestamps`   |
 | Link resources online / replace local or `file://` paths | `references/timestamps-and-urls.md#online-urls-instead-of-local-files` |
 | Serialize / pick output format (JSON-LD, Turtle, TriG, RDF/XML) | `references/output.md` |
@@ -136,7 +138,7 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 
 ## Undocumented pipelines and steps
 
-The reference examples cover labelling, training, prediction, transformation, analysis, and the classification, similarity, segmentation, geo-referencing and colour-scheme outputs. For anything else (e.g. OCR, named-entity recognition, a new kind of output), do not force it into the closest recipe. Model what the skill can support and be explicit about what it leaves out:
+The [coverage table](references/creation.md#coverage) in `references/creation.md` lists what has a template. For anything it does not list or marks as having no recipe (geo-referencing and colour-scheme extraction today, and e.g. OCR, named-entity recognition, a new kind of output), do not force it into the closest recipe. Model what the skill can support and be explicit about what it leaves out:
 
 1. **Tell the user** that the pipeline or step is not covered by the reference examples, before generating anything.
 2. **Missing concepts:** if the step type, task type, score type, class label or service type is not in `references/vocabulary.md`, tell the user and ask for IRIs from their own controlled vocabulary (capture-intent section 3). Never mint one.
@@ -185,7 +187,7 @@ The reference examples cover labelling, training, prediction, transformation, an
 
 - **`references/vocabulary.md`** — Every concept in the SARI PROVOLONE vocabulary (step types, tasks, score types, services, taxonomies) with its IRI and where it is used. Generated from the SPARQL endpoint by `scripts/fetch_vocabulary.py`; do not edit by hand.
 
-- **`references/creation.md`** — Templates and field-level guidance for all PROVOLONE models: generic entities (Project, DigitalObject, Software, Service), pipeline steps (Labelling, Model Training, Prediction, Data Transformation, Data Analysis), and propositional statuses (classification, similarity, segmentation, geo-referencing, colour-scheme). Includes the rule for choosing between `D7` and `ZE17`, and patterns for linking steps into pipelines.
+- **`references/creation.md`** — Coverage table, decision tree and field-level tables (required fields from the shapes) for the documented PROVOLONE models: generic entities (Project, DigitalObject, Software, Service), pipeline steps (Labelling, Model Training, Prediction, Data Transformation, Data Analysis), and propositional statuses (classification, similarity, segmentation). Also lists the known deviations between the shapes and the recipes, and how to link steps into pipelines. The JSON-LD lives in `examples/recipes/`.
 
 - **`references/timestamps-and-urls.md`** — Modelling time-spans for steps and assertions, ranking timestamp evidence (logs → embedded metadata → elapsed time → platform → git → mtimes), outer bounds and timezones; adding URL identifiers, choosing stable URLs, resolving `has_target` to Digital Object URIs, and a checklist.
 
@@ -194,6 +196,8 @@ The reference examples cover labelling, training, prediction, transformation, an
 - **`references/validation.md`** — SHACL shapes for PROVOLONE models, target-class conventions, common conformance issues and their fixes, and guidance on partial-coverage validation (PROVOLONE shapes may not cover every field — use complementary SPARQL checks for completeness).
 
 - **`shapes/`** — SHACL shapes: 18 `*.shacl.ttl` files (entities, pipeline steps, enrichments) downloaded from Pletka. Do not edit by hand.
+
+- **`examples/recipes/`** — Validated JSON-LD examples copied from the ORDEA recipes, with `manifest.json` (expected validation result per example). Never edit by hand; they are synced from the docs repository (see the README, *Maintaining the skill*).
 
 - **`scripts/validate.py`** — Validates JSON-LD / Turtle / TriG against all `shapes/*.ttl` files. See `scripts/requirements.txt`.
 

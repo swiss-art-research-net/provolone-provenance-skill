@@ -48,7 +48,7 @@ Status meanings: **validated** = the example conforms to all shapes; **validated
 
 - **Name and description.** Nearly every entity needs a `Name` (`identified_by`) and a `LinguisticObject` description (`referred_to_by`). Where a table says ★, the shape requires it; where the shape does not, the recipes still list it and you should provide it.
 - **Embedded nodes are checked by their own shapes.** A Digital Object, Software, Service, Project or producing step that appears inside another node is validated as that entity, and it needs its `type` in the data. A bare `{"id": …}` reference fails `sh:class`. Describe every referenced node in the same graph.
-- **Dimensions** (confidence, similarity scores): a numeric `value` and a `unit` (an `E58` Measurement Unit) are both required (PROM.14). The examples use QUDT `UNITLESS`. See [Score type](#score-type-and-pletka-6).
+- **Dimensions** (confidence, similarity scores): a numeric `value` and a `unit` (an `E58` Measurement Unit) are both required (PROM.14). The examples use QUDT `UNITLESS`. See [Score type](#score-type).
 - **Time.** `timespan` node with `begin_of_the_begin` / `end_of_the_end`, never directly on the step.
 - **Required once the shape applies.** The shapes of the statuses (classification, similarity, segmentation, geo-referencing) only apply to nodes that carry their *switch relation* (see [Known deviations](#known-deviations)). Always state the relation.
 
@@ -169,7 +169,7 @@ Shape PROM.10, class `aaao:ZE4_Classificatory_Status`. Example: [`image-classifi
 
 ### Image similarity
 
-Shape PROM.11, class `aaao:ZE14_Similarity_Status`. Example: [`image-similarity-detection.jsonld`](../examples/recipes/image-similarity-detection.jsonld) (a known violation, see [Score type](#score-type-and-pletka-6)). Properties are prefixed `aaao:`; the shared context has no aliases for `ZE14`.
+Shape PROM.11, class `aaao:ZE14_Similarity_Status`. Example: [`image-similarity-detection.jsonld`](../examples/recipes/image-similarity-detection.jsonld) (a known violation, see [Score type](#score-type)). Properties are prefixed `aaao:`; the shared context has no aliases for `ZE14`.
 
 | Field | Pletka id | JSON-LD key | Required |
 | --- | --- | --- | --- |
@@ -217,6 +217,6 @@ Where the shapes do not behave as the recipes or the vocabulary suggest. Each is
 | [pletka#3](https://github.com/swiss-art-research-net/pletka/issues/3) | No discriminator between step kinds: every `ZE17` node is checked by PROM.2 and PROM.4, every `D7` node by PROM.3 and PROM.5. | Every step has Name and description. |
 | [pletka#4](https://github.com/swiss-art-research-net/pletka/issues/4) | Model and input of a prediction share one property. | The model node is described so it can be told apart. |
 
-### Score type and pletka#6
+### Score type
 
 Until #6 is fixed, a confidence or similarity score typed with the vocabulary concept does not validate. Follow the user's choice: the vocabulary concept (accepting the known violation, as the similarity example does) or an untyped Dimension (as the classification example does). Say which one you used.
