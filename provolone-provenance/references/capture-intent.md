@@ -237,6 +237,8 @@ Use this when filling section 6A and deciding which `creation.md` template to op
 | Geo-referencing | `ZE60` Event Locative Status |
 | Colour-scheme extraction | `ZE4` or attribute assignment pattern (see ORDEA recipes) |
 
+**Step or pipeline type not in these tables?** Tell the user it is not covered by the reference examples, ask for their own vocabulary for any missing concept, and follow [Undocumented pipelines and steps](../SKILL.md#undocumented-pipelines-and-steps) in `SKILL.md`: model the step, its inputs/outputs, software, actors and timing, but no new status class for the output.
+
 ---
 
 ## Phase 1 checklist
@@ -254,5 +256,6 @@ Before moving to Phase 2, confirm:
 - [ ] Prediction steps have a section 7 block (status class, scope, target IRI strategy)
 - [ ] Output format and validation requirement are decided
 - [ ] IRI strategy is decided (existing vs to be minted)
+- [ ] Steps or outputs not covered by the reference examples are flagged to the user, with partial coverage acknowledged
 
 Then open **`references/creation.md`** for the matching templates.
