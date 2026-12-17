@@ -128,8 +128,21 @@ Open **`references/validation.md`** for SHACL shapes and conformance checks. Sha
 | Link resources online / replace local or `file://` paths | `references/timestamps-and-urls.md#online-urls-instead-of-local-files` |
 | Serialize / pick output format                       | `references/output.md`                           |
 | Validate / interpret SHACL report                    | `references/validation.md`                       |
+| Pipeline, step, or output kind not in the table above | [Undocumented pipelines and steps](#undocumented-pipelines-and-steps) below |
 
 If the task spans multiple step types (e.g., a full pipeline), read the relevant step sections **and** the linking-between-steps section in `references/creation.md`.
+
+---
+
+## Undocumented pipelines and steps
+
+The reference examples cover labelling, training, prediction, transformation, analysis, and the classification, similarity, segmentation, geo-referencing and colour-scheme outputs. For anything else (e.g. OCR, named-entity recognition, a new kind of output), do not force it into the closest recipe. Model what the skill can support and be explicit about what it leaves out:
+
+1. **Tell the user** that the pipeline or step is not covered by the reference examples, before generating anything.
+2. **Missing concepts:** if the step type, task type, score type, class label or service type is not in `references/vocabulary.md`, tell the user and ask for IRIs from their own controlled vocabulary (capture-intent section 3). Never mint one.
+3. **Model the step itself:** choose `D7` or `ZE17` with the key decision rule above and `classified_as` the best-fitting concept the user confirms. Then fill in what does not depend on the kind of output: `Project`, inputs and outputs (`DigitalObject`), `Software` / `Service`, agents, `timespan`, URLs and step links, using the same templates as for documented steps.
+4. **Leave out new semantic modelling:** do not invent a `ZE4` / `ZE12` / `ZE14` / `ZE60`-style status, nor reuse one for a proposition it was not designed for. Describe the output in the step's description and as an output `DigitalObject` instead.
+5. **Say the coverage is partial:** state in the reply (and in the step's description if the user agrees) that the provenance graph describes the process but not the meaning of its output. Validation (Phase 4) will not check the omitted parts.
 
 ---
 
