@@ -1,23 +1,14 @@
 # PROVOLONE validation
 
-Validate PROVOLONE metadata with the SHACL shapes in `../shapes/`. Shapes are organised by PROVOLONE layer; add or move NodeShapes into the module file that matches the model you are constraining.
+Validate PROVOLONE metadata with the SHACL shapes in `../shapes/`. The shapes are generated from the PROVOLONE models in Pletka; do not edit them by hand.
 
-## Shape files
+## Shape file
 
-| File | Layer | Target classes (RDF) | JSON-LD `type` |
-| --- | --- | --- | --- |
-| `shapes/generic-entities.shapes.ttl` | 1 — entities | `crmpe:PE35_Project`, `crmdig:D1_Digital_Object`, `crmdig:D14_Software` | `Project`, `DigitalObject`, `Software` |
-| `shapes/pipeline-steps.shapes.ttl` | 2 — steps | `aaao:ZE17_Digital_Reading`, `crmdig:D7_Digital_Machine_Event` | `DigitalReading`, `DigitalMachineEvent` |
-| `shapes/propositional-statuses.shapes.ttl` | 3 — statuses | `aaao:ZE4_Classificatory_Status`, `aaao:ZE12_Referential_Status`, `aaao:ZE14_Similarity_Status`, `aaao:ZE60_Event_Locative_Status` | `aaao:ZE4_Classificatory_Status`, … |
+`shapes/pletka.shapes.ttl` is the only shape file. It has one NodeShape per Pletka model and one property shape per field the model uses. **`scripts/validate.py` loads every `*.ttl` file in `shapes/`.**
 
-`shapes/provolone.shapes.ttl` is the ontology header and default entry point. **`scripts/validate.py` loads every `*.ttl` file in `shapes/`**, so you can keep shapes split across modules or merge them into one file.
+How it is generated, which export files it reads, and what it does not cover (several models have no target class, and many step links and collections have no constraints yet) are described in [`pletka-shacl-generation.md`](pletka-shacl-generation.md).
 
-### Adding your shapes
-
-1. Copy existing NodeShapes into the matching module file (or into `provolone.shapes.ttl`).
-2. Set `sh:targetClass` to the RDF class, not the JSON-LD alias (e.g. `aaao:ZE17_Digital_Reading`, not `DigitalReading`).
-3. Constrain PROVOLONE JSON-LD terms using the RDF properties from [provolone-context.jsonld](https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld) (`part_of`, `input`, `has_dependency`, `confidence`, …).
-4. Run validation (below) against a sample document before committing shape changes.
+Constraints are on RDF classes and properties, not JSON-LD aliases (e.g. `aaao:ZE17_Digital_Reading`, not `DigitalReading`). The JSON-LD terms come from [provolone-context.jsonld](https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld). Run validation (below) against a sample document before committing new shapes.
 
 ## Required ontologies
 
@@ -59,7 +50,7 @@ python scripts/validate.py path/to/provenance.trig
 python scripts/validate.py --help
 
 # Custom shapes directory or single file
-python scripts/validate.py --shapes shapes/pipeline-steps.shapes.ttl data.ttl
+python scripts/validate.py --shapes shapes/pletka.shapes.ttl data.ttl
 
 # Write SHACL report to a file
 python scripts/validate.py --report report.ttl data.jsonld

@@ -104,7 +104,7 @@ Open **`references/output.md`** for:
 - The template-plus-generator pattern for large outputs
 
 ### Phase 4 — Validate
-Open **`references/validation.md`** for SHACL shapes and conformance checks. Shapes live in **`shapes/`** (split by layer; `provolone.shapes.ttl` is the entry graph). Run **`scripts/validate.py`** on the serialised RDF and report violations clearly, proposing fixes that stay within the chosen template.
+Open **`references/validation.md`** for SHACL shapes and conformance checks. Shapes live in **`shapes/`** (`pletka.shapes.ttl`, generated from the Pletka models). Run **`scripts/validate.py`** on the serialised RDF and report violations clearly, proposing fixes that stay within the chosen template.
 
 ---
 
@@ -180,7 +180,9 @@ If the task spans multiple step types (e.g., a full pipeline), read the relevant
 
 - **`references/validation.md`** — SHACL shapes for PROVOLONE models, target-class conventions, common conformance issues and their fixes, and guidance on partial-coverage validation (PROVOLONE shapes may not cover every field — use complementary SPARQL checks for completeness).
 
-- **`shapes/`** — Canonical SHACL shape graphs (`generic-entities`, `pipeline-steps`, `propositional-statuses`). Add NodeShapes here.
+- **`references/pletka-shacl-generation.md`** — Maintainer guide to generating the SHACL shapes from a Pletka export: which CSV files and columns are read, how fields become constraints, target-class rules, and what is not covered.
+
+- **`shapes/`** — SHACL shapes (`pletka.shapes.ttl`), generated from a Pletka export by `scripts/pletka_to_shacl.py`. Do not edit by hand.
 
 - **`scripts/validate.py`** — Validates JSON-LD / Turtle / TriG against all `shapes/*.ttl` files. See `scripts/requirements.txt`.
 

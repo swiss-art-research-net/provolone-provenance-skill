@@ -1,0 +1,141 @@
+@base </ns/PRO/> .
+@prefix ex: </ns/PRO/> .
+@prefix pl: <https://pletka.io/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<shapes/PROM.9>
+    a sh:NodeShape ;
+    sh:targetClass crm:E74_Group ;
+    sh:name "Group"@en ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:or ( [
+            sh:node [
+                sh:class crm:E33_E41_Linguistic_Appellation ;
+                sh:property [
+                    sh:path crm:P190_has_symbolic_content ;
+                    sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                    sh:minCount 1 ;
+                    sh:maxCount 1 ;
+                    sh:name "Label"@en ;
+                    sh:description "This field is used to record the string value of the name attributed to the documented group."@en ;
+                    sh:order 1 ;
+                    sh:message "LAF.6 Label"@en ;
+                    pl:field "LAF.6" ;
+                ] ;
+            ] ;
+        ] [
+            sh:node [
+                sh:class crm:E42_Identifier ;
+                sh:property [
+                    sh:path crm:P190_has_symbolic_content ;
+                    sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                    sh:minCount 1 ;
+                    sh:maxCount 1 ;
+                    sh:name "Identifier"@en ;
+                    sh:description "This field is used to record an identifier attributed to the documented group."@en ;
+                    sh:order 2 ;
+                    sh:message "LAF.10 Identifier"@en ;
+                    pl:field "LAF.10" ;
+                ] ;
+            ] ;
+        ] ) ;
+        sh:message "crm:P1_is_identified_by: a value must be one of crm:E33_E41_Linguistic_Appellation, crm:E42_Identifier"@en ;
+    ] ;
+    sh:node [
+        sh:property [
+            sh:path crm:P1_is_identified_by ;
+            sh:qualifiedValueShape [ sh:class crm:E33_E41_Linguistic_Appellation ] ;
+            sh:qualifiedValueShapesDisjoint true ;
+            sh:qualifiedMinCount 1 ;
+            sh:message "crm:P1_is_identified_by: crm:E33_E41_Linguistic_Appellation at least 1"@en ;
+        ] ;
+        sh:property [
+            sh:path crm:P1_is_identified_by ;
+            sh:qualifiedValueShape [ sh:class crm:E42_Identifier ] ;
+            sh:qualifiedValueShapesDisjoint true ;
+            sh:qualifiedMinCount 1 ;
+            sh:message "crm:P1_is_identified_by: crm:E42_Identifier at least 1"@en ;
+        ] ;
+    ] ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:node [ sh:or ( [ sh:not [ sh:class crm:E33_E41_Linguistic_Appellation ] ] [
+            sh:node [
+                sh:class crm:E33_E41_Linguistic_Appellation ;
+                sh:property [
+                    sh:path crm:P190_has_symbolic_content ;
+                    sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                    sh:minCount 1 ;
+                    sh:maxCount 1 ;
+                    sh:name "Label"@en ;
+                    sh:description "This field is used to record the string value of the name attributed to the documented group."@en ;
+                    sh:order 1 ;
+                    sh:message "LAF.6 Label"@en ;
+                    pl:field "LAF.6" ;
+                ] ;
+            ] ;
+        ] ) ] ;
+        sh:message "crm:P1_is_identified_by: a value that is crm:E33_E41_Linguistic_Appellation must fit that branch's shape"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P1_is_identified_by ;
+        sh:node [ sh:or ( [ sh:not [ sh:class crm:E42_Identifier ] ] [
+            sh:node [
+                sh:class crm:E42_Identifier ;
+                sh:property [
+                    sh:path crm:P190_has_symbolic_content ;
+                    sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                    sh:minCount 1 ;
+                    sh:maxCount 1 ;
+                    sh:name "Identifier"@en ;
+                    sh:description "This field is used to record an identifier attributed to the documented group."@en ;
+                    sh:order 2 ;
+                    sh:message "LAF.10 Identifier"@en ;
+                    pl:field "LAF.10" ;
+                ] ;
+            ] ;
+        ] ) ] ;
+        sh:message "crm:P1_is_identified_by: a value that is crm:E42_Identifier must fit that branch's shape"@en ;
+    ] ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:nodeKind sh:IRI ;
+        sh:node <shapes/PROM.9/SRDC.15> ;
+        sh:name "Type"@en ;
+        sh:description "This field is used to record the formal type of the documented group."@en ;
+        sh:order 3 ;
+        sh:message "LAF.11 Type"@en ;
+        pl:field "LAF.11" ;
+    ] ;
+    sh:property [
+        sh:path crm:P67i_is_referred_to_by ;
+        sh:node [
+            sh:class crm:E33_Linguistic_Object ;
+            sh:property [
+                sh:path crm:P190_has_symbolic_content ;
+                sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+                sh:minCount 1 ;
+                sh:maxCount 1 ;
+                sh:name "Statement"@en ;
+                sh:description "This field is used to record the actual textual content of the statement describing the documented group."@en ;
+                sh:order 4 ;
+                sh:message "LAF.15 Statement"@en ;
+                pl:field "LAF.15" ;
+            ] ;
+        ] ;
+        sh:minCount 1 ;
+    ] ;
+    .
+
+<shapes/PROM.9/SRDC.15>
+    a sh:NodeShape ;
+    sh:class crm:E55_Type ;
+    sh:name "Type"@en ;
+    pl:collection "SRDC.15" ;
+    .
+
