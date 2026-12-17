@@ -1,0 +1,146 @@
+{
+  "description": "Expected outcome of every recipe example against the shapes in shapes/. See scripts/check_examples.py.",
+  "source": {
+    "repo": "swiss-art-research-net/docs",
+    "path": "docs/ordea-report/4_provolone_recipes.md",
+    "ref": "update-provolone-examples",
+    "commit": "fa851d400b9c0a71ef583b8191ecea2eea906188"
+  },
+  "examples": [
+    {
+      "file": "project.jsonld",
+      "recipe": "Project",
+      "anchor": "project",
+      "status": "validated",
+      "shapes": [
+        "PROM.15"
+      ],
+      "expect": "conforms"
+    },
+    {
+      "file": "digital-object.jsonld",
+      "recipe": "Digital object",
+      "anchor": "digital-object",
+      "status": "validated",
+      "shapes": [
+        "PROM.7"
+      ],
+      "expect": "conforms"
+    },
+    {
+      "file": "software.jsonld",
+      "recipe": "Software",
+      "anchor": "software",
+      "status": "validated",
+      "shapes": [
+        "PROM.17"
+      ],
+      "expect": "conforms"
+    },
+    {
+      "file": "service.jsonld",
+      "recipe": "Service",
+      "anchor": "service",
+      "status": "validated",
+      "shapes": [
+        "PROM.1"
+      ],
+      "expect": "conforms"
+    },
+    {
+      "file": "labelling-step.jsonld",
+      "recipe": "Labelling step",
+      "anchor": "labelling-step",
+      "status": "validated",
+      "shapes": [
+        "PROM.2"
+      ],
+      "expect": "conforms"
+    },
+    {
+      "file": "model-training-step.jsonld",
+      "recipe": "Model training step",
+      "anchor": "model-training-step",
+      "status": "validated",
+      "shapes": [
+        "PROM.3"
+      ],
+      "expect": "conforms"
+    },
+    {
+      "file": "prediction-step.jsonld",
+      "recipe": "Prediction step",
+      "anchor": "prediction-step",
+      "status": "validated",
+      "shapes": [
+        "PROM.4"
+      ],
+      "expect": "conforms"
+    },
+    {
+      "file": "data-transformation-step.jsonld",
+      "recipe": "Data transformation step",
+      "anchor": "data-transformation-step",
+      "status": "validated",
+      "shapes": [
+        "PROM.5"
+      ],
+      "expect": "conforms"
+    },
+    {
+      "file": "data-analysis-step.jsonld",
+      "recipe": "Data analysis step",
+      "anchor": "data-analysis-step",
+      "status": "skeleton",
+      "shapes": [
+        "PROM.6"
+      ],
+      "expect": "conforms",
+      "note": "Skeleton: the docs section is marked work-in-progress. The class aaao:ZE62_Digital_Analysis is the docs' current choice, not confirmed."
+    },
+    {
+      "file": "image-classification.jsonld",
+      "recipe": "Image classification",
+      "anchor": "image-classification",
+      "status": "validated",
+      "shapes": [
+        "PROM.10"
+      ],
+      "expect": "conforms",
+      "note": "The score Dimension carries no type: the shape (SRDC.5) only accepts AAT 300266036, see pletka#6. With provoc:ConfidenceScore the example would fail as known_violations on PROM.10 / Or."
+    },
+    {
+      "file": "image-similarity-detection.jsonld",
+      "recipe": "Image similarity detection",
+      "anchor": "image-similarity",
+      "status": "validated",
+      "shapes": [
+        "PROM.11"
+      ],
+      "expect": "known_violations",
+      "known_violations": [
+        {
+          "shape": "PROM.11",
+          "component": "Or",
+          "issues": [
+            "swiss-art-research-net/pletka#6",
+            "swiss-art-research-net/pletka#5"
+          ],
+          "reason": "The score Dimension is typed provoc:SimilarityScore, but SRDC.5 only accepts AAT 300266036 (pletka#6). The wrapper of PROM.11 reports it only as an opaque sh:or violation on the status (pletka#5)."
+        }
+      ]
+    },
+    {
+      "file": "image-segmentation.jsonld",
+      "recipe": "Image segmentation",
+      "anchor": "image-segmentation",
+      "status": "pending",
+      "shapes": [
+        "PROM.19"
+      ],
+      "expect": "pending",
+      "replacement": "pending/image-segmentation.jsonld",
+      "note": "The docs example does not conform to the shapes. The revised snippet in pending/ conforms (store report segmentation-recipe-validation.md) but is not yet in the docs; remove pending/ once the docs have it."
+    }
+  ]
+}

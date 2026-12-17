@@ -1,0 +1,66 @@
+{
+    "@context": [
+        "https://linked.art/ns/v1/linked-art.json",
+        "https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld"
+    ],
+    "id": "ex:service/1234",
+    "type": "crmpe:PE1_Service",
+    "identified_by": {
+        "type": "Name",
+        "id": "ex:service/1234/appellation/1",
+        "content": "GTA image similarity service"
+    },
+    "referred_to_by": {
+        "type": "LinguisticObject",
+        "id": "ex:service/1234/linguisticobject/1",
+        "content": "The similarity search API for the GTA project, implemented as a SPARQL endpoint"
+    },
+    "crm:P01i_is_domain_of": {
+        "type": "crm:PC14_carried_out_by",
+        "id": "ex:service/1234/participation/1",
+        "crm:P02_has_range": {
+            "type": "Actor",
+            "id": "ex:person/1",
+            "identified_by": {
+                "type": "Name",
+                "id": "ex:person/1/appellation/1",
+                "content": "Florian Kräutli"
+            }
+        },
+        "crm:P14.1_in_the_role_of": {
+            "type": "Type",
+            "id": "ex:type/role/creator",
+            "rdfs:label": "Creator"
+        }
+    },
+    "crm:P02i_is_range_of": {
+        "type": "crm:PC67_refers_to",
+        "id": "ex:service/1234/reference/1",
+        "crm:P01_has_domain": {
+            "type": "DigitalObject",
+            "id": "https://researchportal-staging.gta.arch.ethz.ch/sparql?repository=default",
+            "identified_by": [
+                {
+                    "type": "Name",
+                    "id": "ex:service/1234/endpoint/appellation/1",
+                    "content": "GTA image similarity SPARQL endpoint"
+                },
+                {
+                    "type": "Identifier",
+                    "id": "ex:service/1234/endpoint/appellation/2",
+                    "content": "https://researchportal-staging.gta.arch.ethz.ch/sparql?repository=default"
+                }
+            ],
+            "referred_to_by": {
+                "type": "LinguisticObject",
+                "id": "ex:service/1234/endpoint/linguisticobject/1",
+                "content": "SPARQL endpoint of the GTA image similarity service."
+            }
+        },
+        "crm:P67.1_has_type": {
+            "type": "Type",
+            "id": "https://vocab.getty.edu/aat/300404630",
+            "rdfs:label": "URL"
+        }
+    }
+}

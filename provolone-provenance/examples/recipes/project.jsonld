@@ -1,0 +1,66 @@
+{
+    "@context": [
+        "https://linked.art/ns/v1/linked-art.json",
+        "https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld"
+    ],
+    "id": "ex:project/1234",
+    "type": "Project",
+    "identified_by": {
+        "type": "Name",
+        "id": "ex:project/1234/appellation/1",
+        "content": "Bilder der Schweiz Online (BSO)"
+    },
+    "referred_to_by": {
+        "type": "LinguisticObject",
+        "id": "ex:project/1234/linguisticobject/1",
+        "content": "The »Bilder der Schweiz online« (Images of Switzerland) initiative is a three-year project at the University of Zurich (2020-2022), jointly undertaken by Swiss Art Research Infrastructure (SARI) and the lecturer for Swiss Art and Museology at the Institute of Art History at the University of Zurich."
+    },
+    "crm:P01i_is_domain_of": {
+        "type": "crm:PC14_carried_out_by",
+        "id": "ex:project/1234/participation/1",
+        "crm:P02_has_range": {
+            "type": "Actor",
+            "id": "ex:person/1",
+            "identified_by": {
+                "type": "Name",
+                "id": "ex:person/1/appellation/1",
+                "content": "Florian Kräutli"
+            }
+        },
+        "crm:P14.1_in_the_role_of": {
+            "type": "Type",
+            "id": "ex:type/role/knowledge-graph-engineer",
+            "rdfs:label": "Knowledge Graph Engineer"
+        }
+    },
+    "crm:P02i_is_range_of": {
+        "type": "crm:PC67_refers_to",
+        "id": "ex:project/1234/reference/1",
+        "crm:P01_has_domain": {
+            "type": "DigitalObject",
+            "id": "https://www.sari.uzh.ch/en/Projects/bilder-der-schweiz-online.html",
+            "identified_by": [
+                {
+                    "type": "Name",
+                    "id": "ex:digitalobject/bso-project-page/appellation/1",
+                    "content": "Bilder der Schweiz Online project page"
+                },
+                {
+                    "type": "Identifier",
+                    "id": "ex:digitalobject/bso-project-page/appellation/2",
+                    "content": "https://www.sari.uzh.ch/en/Projects/bilder-der-schweiz-online.html"
+                }
+            ],
+            "referred_to_by": {
+                "type": "LinguisticObject",
+                "id": "ex:digitalobject/bso-project-page/linguisticobject/1",
+                "content": "Web page of the Bilder der Schweiz Online project at SARI."
+            }
+        },
+        "crm:P67.1_has_type": {
+            "type": "Type",
+            "id": "https://vocab.getty.edu/aat/300404630",
+            "rdfs:label": "URL"
+        }
+    }
+}
