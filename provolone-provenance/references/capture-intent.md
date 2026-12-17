@@ -223,7 +223,7 @@ Use this when filling section 6A and deciding which `creation.md` template to op
 | ModelTraining | `provoc:Training` | `ZE17` or `D7`¹ | No — produces a model artifact |
 | Prediction | `provoc:Prediction` | `ZE17` (`DigitalReading`) | Yes — `ZE4` / `ZE12` / `ZE14` / `ZE60` per task |
 | DataTransformation | `provoc:Transformation` | `D7` (`DigitalMachineEvent`) | No — format conversion, download, serialisation |
-| DataAnalysis | `provoc:Analysis` (TBD) | Usually `D7` | Depends on whether output makes content claims |
+| DataAnalysis | `provoc:Analysis` (TBD, not in the vocabulary yet) | `ZE62` (`aaao:ZE62_Digital_Analysis`) is the docs recipe's current choice, not confirmed; otherwise `D7` | Depends on whether output makes content claims |
 
 ¹ Model training does not assert propositions about input *content*; some projects still use `DigitalReading` when following ORDEA recipe examples. Prefer `D7` when the step only fits parameters to labelled data without generating new enrichment assertions. **When in doubt, match the ORDEA recipe for the step type.**
 
@@ -237,7 +237,9 @@ Use this when filling section 6A and deciding which `creation.md` template to op
 | Geo-referencing | `ZE60` Event Locative Status |
 | Colour-scheme extraction | `ZE4` or attribute assignment pattern (see ORDEA recipes) |
 
-**Step or pipeline type not in these tables?** Tell the user it is not covered by the reference examples, ask for their own vocabulary for any missing concept, and follow [Undocumented pipelines and steps](../SKILL.md#undocumented-pipelines-and-steps) in `SKILL.md`: model the step, its inputs/outputs, software, actors and timing, but no new status class for the output.
+These tables map the questionnaire to PROVOLONE classes. Which of them have a template and a validated example is listed once, in the [coverage table](creation.md#coverage). Geo-referencing and colour-scheme extraction have no recipe yet.
+
+**Step or pipeline type not in these tables or not covered by the coverage table?** Tell the user it is not covered by the reference examples, ask for their own vocabulary for any missing concept, and follow [Undocumented pipelines and steps](../SKILL.md#undocumented-pipelines-and-steps) in `SKILL.md`: model the step, its inputs/outputs, software, actors and timing, but no new status class for the output.
 
 ---
 

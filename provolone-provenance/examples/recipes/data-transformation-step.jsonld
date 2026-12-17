@@ -1,0 +1,116 @@
+{
+    "@context": [
+        "https://linked.art/ns/v1/linked-art.json",
+        "https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld"
+    ],
+    "id": "ex:digitalreading/131415",
+    "type": "DigitalMachineEvent",
+    "identified_by": {
+        "type": "Name",
+        "id": "ex:digitalreading/131415/appellation/1",
+        "content": "BSO Image Classification pipeline – CSV to RDF conversion"
+    },
+    "classified_as": {
+        "type": "Type",
+        "id": "provoc:Transformation",
+        "rdfs:label": "Transformation"
+    },
+    "referred_to_by": {
+        "type": "LinguisticObject",
+        "id": "ex:digitalreading/131415/linguisticobject/1",
+        "content": "Conversion of model's predictions from CSV to RDF format"
+    },
+    "timespan": {
+        "id": "ex:digitalreading/131415/timespan",
+        "type": "TimeSpan",
+        "begin_of_the_begin": "2023-05-12T10:15:30Z",
+        "end_of_the_end": "2023-05-12T10:19:30Z"
+    },
+    "part_of": {
+        "id": "ex:project/1234",
+        "type": "Project",
+        "identified_by": {
+            "type": "Name",
+            "id": "ex:project/1234/appellation/1",
+            "content": "Bilder der Schweiz Online (BSO)"
+        }
+    },
+    "code": {
+        "id": "ex:software/5678",
+        "type": "Software",
+        "identified_by": [
+            {
+                "type": "Name",
+                "id": "ex:software/5678/appellation/1",
+                "content": "create RDF output.ipynb"
+            },
+            {
+                "type": "Identifier",
+                "id": "ex:software/5678/appellation/2",
+                "content": "https://github.com/swiss-art-research-net/bso-image-classification/blob/main/notebooks/create%20RDF%20output.ipynb",
+                "classified_as": {
+                    "type": "Type",
+                    "id": "https://vocab.getty.edu/aat/300404630",
+                    "rdfs:label": "URL"
+                }
+            }
+        ],
+        "referred_to_by": {
+            "type": "LinguisticObject",
+            "id": "ex:software/5678/linguisticobject/1",
+            "content": "The Jupyter notebook that was used to convert the model's predictions from CSV to RDF format."
+        }
+    },
+    "input": {
+        "id": "ex:digitalobject/151617",
+        "type": "DigitalObject",
+        "identified_by": [
+            {
+                "type": "Name",
+                "id": "ex:digitalobject/151617/appellation/1",
+                "content": "output/predictions.csv"
+            },
+            {
+                "type": "Identifier",
+                "id": "ex:digitalobject/151617/appellation/2",
+                "content": "https://github.com/swiss-art-research-net/bso-image-classification/blob/main/output/predictions.csv",
+                "classified_as": {
+                    "type": "Type",
+                    "id": "https://vocab.getty.edu/aat/300404630",
+                    "rdfs:label": "URL"
+                }
+            }
+        ],
+        "referred_to_by": {
+            "type": "LinguisticObject",
+            "id": "ex:digitalobject/151617/linguisticobject/1",
+            "content": "The CSV file where the image classification results are written."
+        }
+    },
+    "output": {
+        "id": "ex:digitalobject/181920",
+        "type": "DigitalObject",
+        "identified_by": [
+            {
+                "type": "Name",
+                "id": "ex:digitalobject/181920/appellation/1",
+                "content": "output/classifications.trig"
+            },
+            {
+                "type": "Identifier",
+                "id": "ex:digitalobject/181920/appellation/2",
+                "content": "https://github.com/swiss-art-research-net/bso-image-classification/blob/main/output/classifications.trig",
+                "classified_as": {
+                    "type": "Type",
+                    "id": "https://vocab.getty.edu/aat/300404630",
+                    "rdfs:label": "URL"
+                }
+            }
+        ],
+        "referred_to_by": {
+            "type": "LinguisticObject",
+            "id": "ex:digitalobject/181920/linguisticobject/1",
+            "content": "The converted file where the image classification results in RDF format are written."
+        }
+    }
+}

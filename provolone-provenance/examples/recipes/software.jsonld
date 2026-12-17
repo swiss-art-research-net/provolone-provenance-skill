@@ -1,0 +1,30 @@
+{
+    "@context": [
+        "https://linked.art/ns/v1/linked-art.json",
+        "https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld"
+    ],
+    "id": "ex:software/1234",
+    "type": "Software",
+    "identified_by": [
+        {
+            "type": "Name",
+            "id": "ex:software/1234/appellation/1",
+            "content": "model training.ipynb"
+        },
+        {
+            "type": "Identifier",
+            "id": "ex:software/1234/appellation/2",
+            "content": "https://github.com/swiss-art-research-net/bso-image-classification/blob/main/notebooks/model%20training.ipynb",
+            "classified_as": {
+                "type": "Type",
+                "id": "https://vocab.getty.edu/aat/300404630",
+                "rdfs:label": "URL"
+            }
+        }
+    ],
+    "referred_to_by": {
+        "type": "LinguisticObject",
+        "id": "ex:software/1234/linguisticobject/1",
+        "content": "The Jupyter notebook that was used to train the BSO image classification model."
+    }
+}

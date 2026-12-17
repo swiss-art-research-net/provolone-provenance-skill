@@ -1,0 +1,78 @@
+{
+    "@context": [
+        "https://linked.art/ns/v1/linked-art.json",
+        "https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld"
+    ],
+    "id": "ex:classificatorystatus/1234",
+    "type": "aaao:ZE4_Classificatory_Status",
+    "_label": "Classification of image zbz-010462860 as landscape",
+    "referred_to_by": {
+        "type": "LinguisticObject",
+        "id": "ex:classificatorystatus/1234/linguisticobject/1",
+        "content": "Image zbz-010462860 classified as landscape by the BSO image classification model."
+    },
+    "has_target": {
+        "id": "https://resource.swissartresearch.net/artwork/zbz-010462860",
+        "type": "DigitalObject",
+        "identified_by": [
+            {
+                "type": "Name",
+                "id": "ex:digitalobject/zbz-010462860/appellation/1",
+                "content": "Image zbz-010462860"
+            },
+            {
+                "type": "Identifier",
+                "id": "ex:digitalobject/zbz-010462860/appellation/2",
+                "content": "zbz-010462860"
+            }
+        ],
+        "referred_to_by": {
+            "type": "LinguisticObject",
+            "id": "ex:digitalobject/zbz-010462860/linguisticobject/1",
+            "content": "Image zbz-010462860, the digital object classified in the BSO image classification example."
+        }
+    },
+    "classified_as": {
+        "id": "https://example.swissartresearch.net/type/classification/landscape",
+        "type": "Type",
+        "_label": "landscape"
+    },
+    "aaao:ZP13_ascribes_classification_relation": {
+        "id": "crm:P2_has_type",
+        "type": "Type"
+    },
+    "is_produced_by": {
+        "id": "ex:digitalreading/101112",
+        "type": "DigitalReading",
+        "identified_by": {
+            "type": "Name",
+            "id": "ex:digitalreading/101112/appellation/1",
+            "content": "BSO Image Classification Prediction"
+        },
+        "classified_as": {
+            "type": "Type",
+            "id": "provoc:Prediction",
+            "rdfs:label": "Prediction"
+        },
+        "referred_to_by": {
+            "type": "LinguisticObject",
+            "id": "ex:digitalreading/101112/linguisticobject/1",
+            "content": "Prediction of image classes on unseen data from the BSO project."
+        }
+    },
+    "confidence": {
+        "id": "ex:classificatorystatus/1234/confidence",
+        "type": "Dimension",
+        "value": 0.099732,
+        "unit": {
+            "id": "http://qudt.org/vocab/unit/UNITLESS",
+            "type": "MeasurementUnit",
+            "_label": "unitless"
+        }
+    },
+    "timespan": {
+        "id": "ex:classificatorystatus/1234/timespan",
+        "type": "TimeSpan",
+        "begin_of_the_begin": "2023-05-12T10:15:30Z"
+    }
+}

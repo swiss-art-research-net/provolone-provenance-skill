@@ -1,0 +1,23 @@
+# Minimal class hierarchy used when checking the recipe examples offline.
+# The AAAo, CRMdig and CRMpe ontologies cannot all be retrieved from their
+# namespaces (see references/validation.md), so the subclass relations that the
+# shapes rely on are stated here. Extend it when a shape needs another one.
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmdig: <http://www.ics.forth.gr/isl/CRMdig/> .
+@prefix crmpe: <http://parthenos.d4science.org/CRMext/CRMpe.rdfs/> .
+@prefix aaao: <https://ontology.swissartresearch.net/aaao/> .
+
+crm:E21_Person rdfs:subClassOf crm:E39_Actor .
+crm:E74_Group rdfs:subClassOf crm:E39_Actor .
+crm:E39_Actor rdfs:subClassOf crm:E1_CRM_Entity .
+crm:E53_Place rdfs:subClassOf crm:E1_CRM_Entity .
+crm:E54_Dimension rdfs:subClassOf crm:E1_CRM_Entity .
+crm:E55_Type rdfs:subClassOf crm:E1_CRM_Entity .
+crm:E7_Activity rdfs:subClassOf crm:E1_CRM_Entity .
+crmpe:PE35_Project rdfs:subClassOf crm:E7_Activity .
+crmdig:D1_Digital_Object rdfs:subClassOf crm:E1_CRM_Entity, crm:E89_Propositional_Object .
+crmdig:D14_Software rdfs:subClassOf crmdig:D1_Digital_Object .
+crmdig:D7_Digital_Machine_Event rdfs:subClassOf crm:E7_Activity .
+aaao:ZE17_Digital_Reading rdfs:subClassOf crmdig:D7_Digital_Machine_Event, crm:E7_Activity .
+aaao:ZE62_Digital_Analysis rdfs:subClassOf crm:E7_Activity .

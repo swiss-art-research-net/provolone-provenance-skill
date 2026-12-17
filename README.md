@@ -31,13 +31,14 @@ The conceptual model has three layers:
 provolone-provenance-skill/           # repository root (docs, future CI)
 ├── README.md
 ├── LICENSE                           # MIT
+├── .github/workflows/recipes.yml     # validate and sync the recipe examples
 └── provolone-provenance/             # portable skill — install this folder
     ├── SKILL.md                      # skill entry point
     ├── LICENSE                       # copy, so installed skills carry it
     ├── references/
     │   ├── capture-intent.md         # Phase 1 questionnaire
     │   ├── vocabulary.md             # SARI vocabulary lookup table (generated)
-    │   ├── creation.md               # metadata templates (planned)
+    │   ├── creation.md               # coverage table, decision tree, field tables
     │   ├── timestamps-and-urls.md    # dating steps/assertions, online URLs
     │   ├── output.md                 # formats, contexts, URI templates
     │   └── validation.md             # SHACL validation guide
@@ -45,9 +46,14 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     ├── scripts/
     │   ├── validate.py               # CLI validator
     │   ├── fetch_vocabulary.py       # builds vocabulary lookup tables
+    │   ├── sync_recipes.py           # copies recipe examples from the docs repository
+    │   ├── check_examples.py         # validates the examples against the shapes
+    │   ├── contexts/                 # pinned JSON-LD contexts (offline validation)
+    │   ├── data/                     # class hierarchy axioms for validation
     │   └── requirements.txt
     └── examples/
-        └── grp-image-classification-questionnaire.md
+        ├── grp-image-classification-questionnaire.md
+        └── recipes/                  # validated JSON-LD examples + manifest.json
 ```
 
 ## Installing the skill
@@ -126,6 +132,34 @@ python scripts/fetch_vocabulary.py --lint    # report provoc: IRIs in the skill 
 
 Review the diff before committing. A new top concept in the vocabulary appears as "Unmapped" until its PROVOLONE role is added to `SARI_ROLES` in the script. Fetching uses only the Python standard library; `--file` input needs `rdflib`.
 
+### Recipe examples
+
+The examples in `provolone-provenance/examples/recipes/` are copies of the JSON-LD blocks in the [ORDEA recipes](https://docs.swissartresearch.net/ordea-report/4_provolone_recipes/) (`docs/ordea-report/4_provolone_recipes.md` in [swiss-art-research-net/docs](https://github.com/swiss-art-research-net/docs)). The docs recipes are the source: **never edit the examples here**. Fix the recipe in the docs repository, then sync:
+
+```bash
+cd provolone-provenance
+python scripts/sync_recipes.py                          # fetch recipes + contexts from docs@master
+python scripts/sync_recipes.py --ref <branch-or-sha>    # sync from another docs ref
+python scripts/sync_recipes.py --check                  # exit 1 if the copies differ from the docs
+python scripts/check_examples.py                        # validate every example against the shapes
+```
+
+`sync_recipes.py` writes one `<section>.jsonld` per example, refreshes the pinned contexts in `scripts/contexts/` (so validation works offline) and records the docs commit in `examples/recipes/manifest.json`. A new `###` section in the recipes needs a manifest entry (the script warns).
+
+`check_examples.py` validates each example with the shapes in `shapes/` and compares the result with its manifest entry:
+
+| `expect` | Meaning |
+| --- | --- |
+| `conforms` | any violation fails the check |
+| `known_violations` | the listed `shape` + `component` pairs must occur, and nothing else; each lists the Pletka issues behind it. When the issue is fixed the check fails with "no longer occurs", so remove the entry |
+| `pending` | the docs example does not conform yet; a validated `replacement` kept in `examples/recipes/pending/` is checked instead (none at the moment). When the docs catch up, sync, switch the entry to `conforms`, and delete the replacement |
+
+The script also fails when the shape an entry names would not apply to the example (for the status shapes the switch relation must be present), so a pass cannot be vacuous. Each entry's `anchor` must be a heading in `references/creation.md`.
+
+The workflow in `.github/workflows/recipes.yml` runs `check_examples.py` on every push and pull request that touches the examples, shapes or scripts. Weekly and on manual dispatch (optionally with a docs ref) it syncs from the docs repository, validates, and opens a pull request when something changed, with the check result in the description. A failing check is not a reason to skip the PR; it tells you what to update in the manifest or the docs.
+
+When the Pletka shapes are updated (`shapes/*.shacl.ttl` is a download), re-run `check_examples.py`: fixed issues show up as "no longer occurs", and the table of known deviations in `references/creation.md` must change with them. To cover a new recipe, add the section to the docs, sync, add the manifest entry, and add its template, coverage row and anchor to `references/creation.md`.
+
 ## External references
 
 - Modelling rationale: [ORDEA report §3](https://docs.swissartresearch.net/ordea-report/3_sem_modelling/)
@@ -139,7 +173,9 @@ This skill targets CIDOC-CRM / CRMdig / AAAo provenance for pipeline documentati
 ## Cross-agent compatibility — TODO
 
 - [x] Add a SPDX license and update `license` in `SKILL.md` frontmatter
-- [ ] Complete `references/creation.md` (metadata templates by step type)
+- [x] Write `references/creation.md` (coverage table, decision tree, field tables)
+- [ ] Add recipes and shapes for geo-referencing and colour scheme extraction (no docs recipe yet; see the coverage table in `references/creation.md`)
+- [ ] Generate the "required" columns of `references/creation.md` from the shapes (currently written by hand)
 - [x] Complete `references/output.md` (serialization, URI templates)
 - [x] Document named graphs (TriG) in `references/output.md`
 - [ ] Add `skills-ref validate` to CI to check frontmatter and folder naming

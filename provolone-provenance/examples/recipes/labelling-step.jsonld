@@ -1,0 +1,100 @@
+{
+    "@context": [
+        "https://linked.art/ns/v1/linked-art.json",
+        "https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld"
+    ],
+    "id": "ex:digitalreading/1234",
+    "type": "DigitalReading",
+    "identified_by": {
+        "type": "Name",
+        "id": "ex:digitalreading/1234/appellation/1",
+        "content": "BSO Image Labeling"
+    },
+    "classified_as": {
+        "type": "Type",
+        "id": "provoc:Labelling",
+        "rdfs:label": "Labelling"
+    },
+    "referred_to_by": {
+        "type": "LinguisticObject",
+        "id": "ex:digitalreading/1234/linguisticobject/1",
+        "content": "The image labelling step of the digital reading pipeline developed by SARI for the Bilder der Schweiz Online (BSO) project."
+    },
+    "timespan": {
+        "id": "ex:digitalreading/1234/timespan",
+        "type": "TimeSpan",
+        "begin_of_the_begin": "2023-05-12T10:15:30Z",
+        "end_of_the_end": "2023-05-12T10:15:30Z"
+    },
+    "part_of": {
+        "id": "ex:project/1234",
+        "type": "Project",
+        "identified_by": {
+            "type": "Name",
+            "id": "ex:project/1234/appellation/1",
+            "content": "Bilder der Schweiz Online (BSO)"
+        }
+    },
+    "input": {
+        "id": "ex:digitalobject/1234",
+        "type": "DigitalObject",
+        "identified_by": [
+            {
+                "type": "Name",
+                "id": "ex:digitalobject/1234/appellation/1",
+                "content": "images/"
+            },
+            {
+                "type": "Identifier",
+                "id": "ex:digitalobject/1234/appellation/2",
+                "content": "https://raw.githubusercontent.com/swiss-art-research-net/bso-image-classification/refs/heads/main/images/",
+                "classified_as": {
+                    "type": "Type",
+                    "id": "https://vocab.getty.edu/aat/300404630",
+                    "rdfs:label": "URL"
+                }
+            }
+        ],
+        "referred_to_by": {
+            "type": "LinguisticObject",
+            "id": "ex:digitalobject/1234/linguisticobject/1",
+            "content": "Folder containing downloaded images."
+        }
+    },
+    "output": {
+        "id": "ex:digitalobject/5678",
+        "type": "DigitalObject",
+        "identified_by": [
+            {
+                "type": "Name",
+                "id": "ex:digitalobject/5678/appellation/1",
+                "content": "data/imageAnnotations.csv"
+            },
+            {
+                "type": "Identifier",
+                "id": "ex:digitalobject/5678/appellation/2",
+                "content": "https://raw.githubusercontent.com/swiss-art-research-net/bso-image-classification/refs/heads/main/data/imageAnnotations.csv",
+                "classified_as": {
+                    "type": "Type",
+                    "id": "https://vocab.getty.edu/aat/300404630",
+                    "rdfs:label": "URL"
+                }
+            }
+        ],
+        "referred_to_by": {
+            "type": "LinguisticObject",
+            "id": "ex:digitalobject/5678/linguisticobject/1",
+            "content": "CSV file containing labeled data for image classification in the BSO project."
+        }
+    },
+    "has_dependency": {
+        "id": "ex:digitalreading/5678",
+        "type": "Activity",
+        "_label": "BSO Model Training",
+        "classified_as": {
+            "type": "Type",
+            "id": "provoc:Training",
+            "rdfs:label": "Training"
+        }
+    }
+}
