@@ -44,7 +44,7 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     │   └── validation.md             # SHACL validation guide
     ├── shapes/                       # 18 SHACL shape files (*.shacl.ttl), downloaded from Pletka
     ├── scripts/
-    │   ├── validate.py               # CLI validator
+    │   ├── validate.py               # CLI validator (offline-capable; also loads pinned contexts)
     │   ├── fetch_vocabulary.py       # builds vocabulary lookup tables
     │   ├── sync_recipes.py           # copies recipe examples from the docs repository
     │   ├── check_examples.py         # validates the examples against the shapes
@@ -99,10 +99,10 @@ From the skill folder:
 ```bash
 cd provolone-provenance
 pip install -r scripts/requirements.txt
-python scripts/validate.py path/to/metadata.jsonld
+python scripts/validate.py --no-online-ontologies path/to/metadata.jsonld
 ```
 
-The script loads all `shapes/*.ttl` files and reports SHACL violations. See `provolone-provenance/references/validation.md` for shape organisation, required ontologies, and interpretation of results.
+The script loads all `shapes/*.ttl` files and reports SHACL violations. With `--no-online-ontologies` it needs no network access: the JSON-LD contexts (`scripts/contexts/`) and the subclass axioms (`scripts/data/subclass-axioms.ttl`, always loaded) are bundled. It exits with the install command if `pyshacl` or `rdflib` is missing. See `provolone-provenance/references/validation.md` for shape organisation, required ontologies, and interpretation of results.
 
 ## Vocabularies
 

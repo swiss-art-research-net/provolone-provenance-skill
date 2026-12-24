@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check the recipe examples in examples/recipes/ against the SHACL shapes.
 
-Offline and deterministic: the JSON-LD contexts are the pinned copies in
-`scripts/contexts/`, and the class hierarchy is `scripts/data/subclass-axioms.ttl`.
+Offline and deterministic: loading and context pinning come from validate.py (copies in
+`scripts/contexts/`), and the class hierarchy is `scripts/data/subclass-axioms.ttl`.
 
 For every entry of `examples/recipes/manifest.json` the script checks that
 
@@ -31,41 +31,25 @@ import re
 import sys
 from pathlib import Path
 
-from pyshacl import validate
-from rdflib import RDF, RDFS, Graph, Namespace, URIRef
-
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
-from validate import DEFAULT_SHAPES_DIR, load_shapes  # noqa: E402
+from validate import AXIOMS, DEFAULT_SHAPES_DIR, load_json_ld, load_shapes  # noqa: E402
+from pyshacl import validate  # noqa: E402  (validate.py exits with an install hint if missing)
+from rdflib import RDF, RDFS, Graph, Namespace, URIRef  # noqa: E402
 
 SKILL_ROOT = SCRIPTS.parent
 EXAMPLES_DIR = SKILL_ROOT / "examples" / "recipes"
 MANIFEST = EXAMPLES_DIR / "manifest.json"
 CREATION_MD = SKILL_ROOT / "references" / "creation.md"
-AXIOMS = SCRIPTS / "data" / "subclass-axioms.ttl"
 SH = Namespace("http://www.w3.org/ns/shacl#")
 
-PINNED_CONTEXTS = {
-    "https://linked.art/ns/v1/linked-art.json": SCRIPTS / "contexts" / "linked-art.json",
-    "https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld": SCRIPTS / "contexts" / "provolone-context.jsonld",
-}
 STATUSES = {"validated", "skeleton", "pending"}
 EXPECTATIONS = {"conforms", "known_violations", "pending"}
 
 
 def load_example(path: Path) -> Graph:
-    document = json.loads(path.read_text(encoding="utf-8"))
-    context = document["@context"]
-    inlined = []
-    for item in context if isinstance(context, list) else [context]:
-        if isinstance(item, str):
-            if item not in PINNED_CONTEXTS:
-                raise ValueError(f"{path.name}: context {item} is not pinned in scripts/contexts/")
-            item = json.loads(PINNED_CONTEXTS[item].read_text(encoding="utf-8"))["@context"]
-        inlined.append(item)
-    document["@context"] = inlined
-    return Graph().parse(data=json.dumps(document), format="json-ld")
+    return load_json_ld(path, strict=True)
 
 
 def shape_id(iri: URIRef) -> str:

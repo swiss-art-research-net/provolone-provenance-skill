@@ -28,19 +28,21 @@ SHACL validation needs the class and property definitions from:
 | `crmpe:` | CRMpe (Project) |
 | `la:` | Linked Art |
 
-`scripts/validate.py` fetches these over HTTP when `--online-ontologies` is set (default). For offline use, pass local ontology files with `--ontology path/to/file.ttl` (repeatable).
+Run `python scripts/validate.py --no-online-ontologies <file>` to validate fully offline. Nothing is fetched: the JSON-LD contexts (`scripts/contexts/`) and the class hierarchy (`scripts/data/subclass-axioms.ttl`) are bundled. The subclass axioms are **always loaded**, with or without `--ontology`: without them nodes typed only with a subclass (a `D14` software node, a `ZE17` step) fail the class checks of the shapes, and conforming data is reported as invalid. The full ontologies are only fetched over HTTP when `--online-ontologies` is set (the default); pass your own copies with `--ontology path/to/file.ttl` (repeatable) to add to the bundled axioms.
+
+If `pyshacl` or `rdflib` is missing, `validate.py` exits with code 2 and prints the install command (`python -m pip install -r scripts/requirements.txt`).
 
 ## Running validation
 
 ### JSON-LD input
 
-Expand JSON-LD to RDF first, then validate:
+The script expands JSON-LD to RDF itself, using the pinned copies of the two standard contexts (Linked Art and the PROVOLONE context). A context IRI that is not pinned is fetched over HTTP, so a project-specific remote context needs network access or an inline `@context`.
 
 ```bash
 pip install -r scripts/requirements.txt
 
-# JSON-LD → Turtle (requires rdflib-jsonld or similar; pyshacl can also ingest via rdflib)
-python scripts/validate.py path/to/provenance.jsonld
+# Contexts are read from scripts/contexts/ (arrays of nodes and documents without @context also work)
+python scripts/validate.py --no-online-ontologies path/to/provenance.jsonld
 ```
 
 ### Turtle / TriG input
@@ -63,14 +65,14 @@ python scripts/validate.py --shapes "shapes/Project.shacl.ttl" data.ttl
 # Write SHACL report to a file
 python scripts/validate.py --report report.ttl data.jsonld
 
-# Offline: supply local ontology files
+# Offline, with extra local ontology files (the bundled axioms are always added)
 python scripts/validate.py --no-online-ontologies \
   --ontology vendor/cidoc-crm.ttl \
   --ontology vendor/crmdig.ttl \
   data.ttl
 ```
 
-Exit code `0` = conforms; `1` = violations or parse error.
+Exit code `0` = conforms; `1` = violations or parse error; `2` = missing Python dependency.
 
 ## Interpreting reports
 
