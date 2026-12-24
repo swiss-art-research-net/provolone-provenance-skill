@@ -7,7 +7,7 @@ Use this questionnaire before generating any PROVOLONE metadata. It collects the
 1. **Check for an existing filled questionnaire** in the user's project (e.g. `provenance/pipeline_provenance_questionnaire.md`). If one exists, read it first and extract answers — do not re-ask questions already answered.
 2. **If no questionnaire exists**, first infer what you can from the project: repo files, notebooks, code, configuration and git history. Fill the matching questionnaire sections from that. Include a [base IRI search](#find-an-existing-base-iri) before you ask anything.
 3. **Ask everything at once.** Collect every open decision into a single message, as described in [Ask everything at once](#ask-everything-at-once). Do not ask in several rounds, and do not start Phase 2 while a decision is open.
-4. **Write the answers to the questionnaire file immediately** (`provenance/pipeline_provenance_questionnaire.md` in the user's project), then continue. An answer that exists only in the conversation is lost on the next context reset.
+4. **Write the answers to the questionnaire file immediately** (`provenance/pipeline_provenance_questionnaire.md` in the user's project), then continue. An answer that exists only in the conversation is lost on the next context reset. **Phase 1 is complete only when this file exists on disk**; also create `provenance/PROGRESS.md` ([template](#progress-file-template)).
 5. **Map each step** to a PROVOLONE step type and event class (`D7` vs `ZE17`) using the table in [Step type mapping](#step-type-mapping).
 6. **Carry forward** the checklist at the end into Phase 2 (`creation.md`).
 
@@ -271,6 +271,7 @@ These tables map the questionnaire to PROVOLONE classes. Which of them have a te
 
 Before moving to Phase 2, confirm:
 
+- [ ] `provenance/pipeline_provenance_questionnaire.md` is **saved in the user's project** (not only shown in the chat), and `provenance/PROGRESS.md` exists
 - [ ] All open decisions were asked in **one** message (scope incl. sample or full output, formats, vocabularies, base IRI, actors and roles, score typing if scores are modelled), and the answers are written to the questionnaire
 - [ ] Scope is clear (full pipeline / single step / predictions only)
 - [ ] Vocabulary source is decided for every slot used, with a lookup table for each (section 3)
@@ -286,3 +287,30 @@ Before moving to Phase 2, confirm:
 - [ ] Steps or outputs not covered by the reference examples are flagged to the user, with partial coverage acknowledged
 
 Then open **`references/creation.md`** for the matching templates.
+
+---
+
+## Progress file template
+
+`provenance/PROGRESS.md` is what you read after a context reset, together with the questionnaire. Keep it short and current: rewrite the lines, do not append a log.
+
+```markdown
+# Provenance progress
+
+## Decisions
+- Scope: <full pipeline | steps ... | sample of N>; output: <formats>; base IRI: <iri> (prefix <p>)
+- Vocabularies: <SARI for all slots | slot: vocabulary>; score typing: <...>
+- Open questions: <none | list>
+
+## Files
+- provenance/pipeline_provenance_questionnaire.md (Phase 1, done)
+- provenance/<output file> (Phase 2, steps written so far)
+
+## Steps
+| # | Step | Event class | State (pending / written / validated) |
+| --- | --- | --- | --- |
+| 1 | <name> | ZE17 | validated |
+
+## Next action
+<one concrete action, e.g. "write step 3 (prediction) into provenance/pipeline.jsonld, then validate">
+```

@@ -20,6 +20,8 @@ PROVOLONE is **not** PROV-O. It is built on:
 
 If the user is working in PROV-O, OCDM, or WADM, **stop and confirm** before continuing — those are different modelling approaches and this skill does not apply.
 
+> **After a context reset or summary:** read `provenance/PROGRESS.md` and `provenance/pipeline_provenance_questionnaire.md` in the user's project **first**, not the references. They hold the decisions, the files written and the next action. Open a reference again only for the step you are about to write.
+
 Primary references for the approach itself:
 - Modelling rationale: <https://docs.swissartresearch.net/ordea-report/3_sem_modelling/>
 - Recipes (JSON-LD examples): <https://docs.swissartresearch.net/ordea-report/4_provolone_recipes/>
@@ -77,6 +79,11 @@ Confidence scores attach to these statuses via `E54 Dimension` + `E58 Measuremen
 
 Follow these phases in order. Do not skip ahead.
 
+**Save progress to files, not to the conversation.** Two working files live in the user's project, in `provenance/`:
+
+- `pipeline_provenance_questionnaire.md`: the Phase 1 answers. Create it as soon as the first answers are in (template in `references/capture-intent.md`).
+- `PROGRESS.md`: short (about 40 lines at most): decisions made, files written, each step's state (`pending` / `written` / `validated`), and the **next action**. Template at the end of `references/capture-intent.md`. Update it after every step, before starting the next.
+
 ### Phase 1 — Capture intent
 Open **`references/capture-intent.md`** and work through the pipeline provenance questionnaire.
 
@@ -86,12 +93,14 @@ Open **`references/capture-intent.md`** and work through the pipeline provenance
 3. **Ask everything in one message** (see [Ask everything at once](references/capture-intent.md#ask-everything-at-once)): scope including sample or full output, output formats, the user's own vocabularies per slot (step types, task types, score types, class labels, service types), base IRI (offer the one found in the project), actors and roles, and score typing only if scores will be modelled. Do not ask in rounds. Write the answers to the questionnaire file immediately. Never print secrets from `.env` or similar files.
 4. **Map each step** to a PROVOLONE type and event class (`D7` vs `ZE17`) before proceeding.
 5. **Find timestamp evidence and online URLs** for each step and resource using `references/timestamps-and-urls.md` (most direct source first; file mtimes only as a last resort).
-6. Confirm the [Phase 1 checklist](references/capture-intent.md#phase-1-checklist) is complete.
+6. Confirm the [Phase 1 checklist](references/capture-intent.md#phase-1-checklist) is complete. **Phase 1 is complete only when `provenance/pipeline_provenance_questionnaire.md` exists on disk** with the answers, and `provenance/PROGRESS.md` is created. Do not start Phase 2 without both: showing the questionnaire in the chat is not enough.
 
 A filled example is in **`examples/grp-image-classification-questionnaire.md`**.
 
 ### Phase 2 — Create the metadata
 Open **`references/creation.md`**, check its [coverage table](references/creation.md#coverage), and use the template(s) matching the step type and (if applicable) the propositional status. Each template lists required and optional fields with their CIDOC-CRM / CRMdig / AAAo mappings and links to a validated JSON-LD example in **`examples/recipes/`**. Model time-spans and URL identifiers as in **`references/timestamps-and-urls.md`**.
+
+**Write and validate one step at a time.** Write the output file in the user's project as JSON-LD (convert to other formats in Phase 3). Add the entities and the first step, then run `python scripts/validate.py --no-online-ontologies <file>`, fix what it reports, and set the step to `validated` in `provenance/PROGRESS.md` before you start the next step. When you write step N, also add `has_dependency` from step N−1 to it, so no link points at a node that is not in the file yet. Do not draft all steps first and validate at the end, and never keep drafts only in the conversation: the file on disk is the deliverable.
 
 ### Phase 3 — Serialize / output
 Open **`references/output.md`** for:
@@ -101,7 +110,7 @@ Open **`references/output.md`** for:
 - The template-plus-generator pattern for large outputs
 
 ### Phase 4 — Validate
-Open **`references/validation.md`** for SHACL shapes and conformance checks. Shapes live in **`shapes/`** (18 `*.shacl.ttl` files downloaded from Pletka). Run **`scripts/validate.py`** on the serialised RDF and report violations clearly, proposing fixes that stay within the chosen template.
+Open **`references/validation.md`** for SHACL shapes and conformance checks. Shapes live in **`shapes/`** (18 `*.shacl.ttl` files downloaded from Pletka). Run **`scripts/validate.py`** on the whole serialised file (each step was already validated in Phase 2) and report violations clearly, proposing fixes that stay within the chosen template.
 
 ---
 
