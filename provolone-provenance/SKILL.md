@@ -82,8 +82,8 @@ Open **`references/capture-intent.md`** and work through the pipeline provenance
 
 0. **Check the validator now:** run `python scripts/validate.py --help`. If it prints an install command (missing `pyshacl` or `rdflib`), run it and repeat, so that missing dependencies show up before Phase 4, not hours into the work.
 1. **Look first** for a filled questionnaire in the user's project (e.g. `provenance/pipeline_provenance_questionnaire.md`). If present, extract answers — do not re-ask what is already documented.
-2. **If none exists**, use the template in `capture-intent.md` to gather (or infer from the repo) project context, step list, per-step inputs/outputs, software, actors, and prediction scope.
-3. **Ask about the user's own vocabularies** (questionnaire section 3) unless the questionnaire already answers it. Decide, for each slot (step types, task types, score types, class labels, service types), which vocabulary supplies its IRIs.
+2. **If none exists**, use the template in `capture-intent.md` to infer from the repo what you can (project context, step list, inputs/outputs, software, an existing base IRI) before asking anything.
+3. **Ask everything in one message** (see [Ask everything at once](references/capture-intent.md#ask-everything-at-once)): scope including sample or full output, output formats, the user's own vocabularies per slot (step types, task types, score types, class labels, service types), base IRI (offer the one found in the project), actors and roles, and score typing only if scores will be modelled. Do not ask in rounds. Write the answers to the questionnaire file immediately. Never print secrets from `.env` or similar files.
 4. **Map each step** to a PROVOLONE type and event class (`D7` vs `ZE17`) before proceeding.
 5. **Find timestamp evidence and online URLs** for each step and resource using `references/timestamps-and-urls.md` (most direct source first; file mtimes only as a last resort).
 6. Confirm the [Phase 1 checklist](references/capture-intent.md#phase-1-checklist) is complete.
