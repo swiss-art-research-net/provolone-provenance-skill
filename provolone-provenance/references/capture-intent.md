@@ -159,7 +159,8 @@ Repeat this block **once per step** in the pipeline. Copy the block for each ste
 - From which file(s) can this step's **end time** be derived?
 - For each: how was the value **derived**, and what was **assumed** (timezone, outer bound)?
 
-Rank sources as in [`timestamps-and-urls.md`](timestamps-and-urls.md#where-to-find-the-evidence): tool logs and embedded artifact metadata first, file modification times only as a last resort.
+Rank sources as in [`timestamps-and-urls.md`](timestamps-and-urls.md#where-to-find-the-evidence): tool logs and embedded artifact metadata first, file modification times only as a last resort. A commit that adds a script dates the code, not the run.
+- List **every candidate** date you found (log, embedded metadata, commit, file mtime), with its source and what it measures, also those that disagree with the one you chose or look weak. See [When sources disagree](timestamps-and-urls.md#when-sources-disagree).
 - Which **project** does this step belong to?
 - Which **previous step(s)** must complete before this one?
 - Which **next step(s)** depend on this one?

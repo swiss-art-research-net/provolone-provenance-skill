@@ -5,7 +5,8 @@ Templates for the PROVOLONE models: which fields each one has, which are require
 How the pieces fit:
 
 - **Examples** are copied unchanged from the ORDEA recipes ([`4_provolone_recipes.md`](https://docs.swissartresearch.net/ordea-report/4_provolone_recipes/) in the docs repository) by `scripts/sync_recipes.py`. Never edit them here; change the recipes and sync (see the README, *Maintaining the skill*).
-- **Required (★)** means required by the SHACL shapes in `../shapes/`, not by the recipe text. The two differ in places; the shape wins. See [Known deviations](#known-deviations) for what the shapes do not enforce.
+- **Required (★)** means required by the SHACL shapes in `../shapes/`, not by the recipe text; where the two differ, the shape decides. Every required property in the shapes is marked in the tables below, so **the tables are sufficient: do not read `shapes/`**. The shape files are long (reading them took one run about 430k characters) and add nothing the tables lack. Write the data from the table and the example, run `scripts/validate.py`, and fix what the report names.
+- **The one exception** is a violation reported only as an opaque `sh:or` on a status (the wrapper described under [Known deviations](#known-deviations), pletka#5). Then open only the shape file of that status (the one named in the report) and read only that shape.
 - **Expected results** for every example are in [`examples/recipes/manifest.json`](../examples/recipes/manifest.json) and checked by `scripts/check_examples.py`.
 - The examples show **structure**. They use the recipes' ids (`ex:project/1234`, `/appellation/1`) and are not a model for new IRIs: mint those as in [`output.md`](output.md#uris), and date steps and statuses as in [`timestamps-and-urls.md`](timestamps-and-urls.md).
 - Concept IRIs (step types, score types, class labels) come from [`vocabulary.md`](vocabulary.md) or the user's vocabulary; never invent them.
@@ -29,10 +30,11 @@ Use this table to decide whether the task is covered. Anything marked *none* (or
 | [Image classification](#image-classification) | PROM.10 | `image-classification.jsonld` | validated |
 | [Image similarity](#image-similarity) | PROM.11 | `image-similarity-detection.jsonld` | validated, known violation |
 | [Image segmentation](#image-segmentation) | PROM.19 | `image-segmentation.jsonld` | validated |
+| [Person, group, place](#person-group-and-place) | PROM.8, PROM.9, PROM.16 | none | shape only, no recipe |
 | [Image geo-referencing](#image-geo-referencing) | PROM.13, PROM.18 | none | no recipe |
 | [Colour scheme extraction](#colour-scheme-extraction) | none | none | no recipe, no shape |
 
-Status meanings: **validated** = the example conforms to all shapes; **validated, known violation** = it fails only for a recorded shape issue (the manifest names the issue); **skeleton** = the recipe is a placeholder; **no recipe** = nothing to copy.
+Status meanings: **validated** = the example conforms to all shapes; **validated, known violation** = it fails only for a recorded shape issue (the manifest names the issue); **skeleton** = the recipe is a placeholder; **shape only** = a shape exists and its required fields are in the table, but there is no recipe or example to copy; **no recipe** = nothing to copy.
 
 ## Decision tree
 
@@ -48,8 +50,8 @@ Status meanings: **validated** = the example conforms to all shapes; **validated
 
 - **Name and description.** Nearly every entity needs a `Name` (`identified_by`) and a `LinguisticObject` description (`referred_to_by`). Where a table says ★, the shape requires it; where the shape does not, the recipes still list it and you should provide it.
 - **Embedded nodes are checked by their own shapes.** A Digital Object, Software, Service, Project or producing step that appears inside another node is validated as that entity, and it needs its `type` in the data. A bare `{"id": …}` reference fails `sh:class`. Describe every referenced node in the same graph.
-- **Dimensions** (confidence, similarity scores): a numeric `value` and a `unit` (an `E58` Measurement Unit) are both required (PROM.14). The examples use QUDT `UNITLESS`. See [Score type](#score-type).
-- **Time.** `timespan` node with `begin_of_the_begin` / `end_of_the_end`, never directly on the step.
+- **Dimensions** (confidence, similarity scores; PROM.14): `value` ★ (numeric, exactly one) and `unit` ★ (an `E58` Measurement Unit, exactly one) are both required. The examples use QUDT `UNITLESS`. See [Score type](#score-type).
+- **Time.** `timespan` node with `begin_of_the_begin` / `end_of_the_end`, never directly on the step. **Shape rule and skill convention differ:** the step shapes (PROM.2 to PROM.6) do **not** require a time-span. They only allow at most one (`sh:maxCount 1`), and begin and end inside it are optional; the classification shape (PROM.10) is the same. Only the similarity shape (PROM.11) requires both begin and end once a time-span is present. This skill's own convention is stricter: every step and every status gets a time-span with begin and end ([`timestamps-and-urls.md`](timestamps-and-urls.md#what-gets-a-timestamp)). Validation does not enforce it, so a clean report does not mean the dates are there; check with the SPARQL query in [`validation.md`](validation.md#complementary-sparql-checks).
 - **Required once the shape applies.** The shapes of the statuses (classification, similarity, segmentation, geo-referencing) only apply to nodes that carry their *switch relation* (see [Known deviations](#known-deviations)). Always state the relation.
 
 ## Entities
@@ -62,8 +64,8 @@ Shape PROM.15 (`crmpe:PE35_Project`). Example: [`project.jsonld`](../examples/re
 | --- | --- | --- | --- |
 | Name | LAF.6 | `identified_by` (`Name`) | ★ |
 | Description | LAF.15 | `referred_to_by` | |
-| Actor, actor role | SRDF.129, SRDF.130 | `crm:P01i_is_domain_of` (`PC14_carried_out_by`) | |
-| URL | SRDF.369 | `crm:P02i_is_range_of` (`PC67_refers_to`, a Digital Reference) | |
+| Actor, actor role | SRDF.129, SRDF.130 | `crm:P01i_is_domain_of` (`PC14_carried_out_by`) | if present: actor ★ and role ★ |
+| URL | SRDF.369 | `crm:P02i_is_range_of` (`PC67_refers_to`, a Digital Reference) | if present: the URI ★ |
 
 A URL is a Digital Reference, not an `Identifier` on the project (the shape only allows names there, [pletka#2](https://github.com/swiss-art-research-net/pletka/issues/2)).
 
@@ -99,8 +101,18 @@ Shape PROM.1 (`crmpe:PE1_Service`). Example: [`service.jsonld`](../examples/reci
 | Name | LAF.6 | `identified_by` (`Name`) | ★ |
 | Description | LAF.15 | `referred_to_by` | ★ |
 | Type | LAF.11 | `classified_as` (e.g. a service type from `vocabulary.md`) | |
-| Actor, actor role | SRDF.129, SRDF.130 | `crm:P01i_is_domain_of` | |
-| URL | SRDF.369 | `crm:P02i_is_range_of` (Digital Reference) | |
+| Actor, actor role | SRDF.129, SRDF.130 | `crm:P01i_is_domain_of` | if present: actor ★ and role ★ |
+| URL | SRDF.369 | `crm:P02i_is_range_of` (Digital Reference) | if present: the URI ★ |
+
+### Person, group and place
+
+No recipe and no example; the fields below are what the shapes require. They apply to an actor or place node that you describe in the graph with its own `type`: `E21_Person` (PROM.8), `E74_Group` (PROM.9), `E53_Place` (PROM.16). A bare IRI reference is not checked.
+
+| Entity | Name (`identified_by`, `Name`) | Identifier (`identified_by`, `Identifier`) | Description (`referred_to_by`) |
+| --- | --- | --- | --- |
+| Person | ★ | ★ | |
+| Group | ★ | ★ | ★ |
+| Place | ★ | ★ | ★ |
 
 ## Pipeline steps
 
@@ -197,7 +209,7 @@ Shape PROM.19, class `aaao:ZE12_Referential_Status`. Example: [`image-segmentati
 
 ### Image geo-referencing
 
-No recipe (both docs sections are TODO). Shapes exist: PROM.13 (`ZE60`, place of creation, switch `ZP119` = `crm:P94_has_created`) and PROM.18 (`ZE12`, generic, switch `ZP37` = `crm:P67_refers_to`, the same switch as PROM.19). Treat as not covered: use the fallback.
+No recipe (both docs sections are TODO). Shapes exist: PROM.13 (`ZE60`, place of creation, switch `ZP119` = `crm:P94_has_created`) and PROM.18 (`ZE12`, generic, switch `ZP37` = `crm:P67_refers_to`, the same switch as PROM.19). Required by the shapes if you model it anyway: PROM.13: ascribed relation `ZP119` (= `crm:P94_has_created`) ★. PROM.18: referenced place `ZP36` ★ and reference relation `ZP37` (= `crm:P67_refers_to`) ★. Treat as not covered: use the fallback.
 
 ### Colour scheme extraction
 
