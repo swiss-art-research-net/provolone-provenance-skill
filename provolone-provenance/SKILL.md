@@ -16,15 +16,13 @@ This skill helps document data processing and enrichment pipelines using the **P
 PROVOLONE is **not** PROV-O. It is built on:
 - **CIDOC-CRM** — `E*` classes (E13 Attribute Assignment, E54 Dimension, E55 Type, …)
 - **CRMdig** — `D7 Digital Machine Event`, `D14 Software`, `D1 Digital Object`, …
-- **AAAo** — `ZE17 Digital Reading`, `ZE4 Classificatory Status`, `ZE12 Referential Status`, `ZE14 Similarity Status`, `ZE60 Event Locative Status`, …
+- **AAAo** — `ZE17 Digital Reading`, `ZE4 Classificatory Status`, `ZE12 Referential Status`, `ZE14 Similarity Status`, `ZE60 Evental Locative Status`, …
 
 If the user is working in PROV-O, OCDM, or WADM, **stop and confirm** before continuing — those are different modelling approaches and this skill does not apply.
 
 Primary references for the approach itself:
 - Modelling rationale: <https://docs.swissartresearch.net/ordea-report/3_sem_modelling/>
 - Recipes (JSON-LD examples): <https://docs.swissartresearch.net/ordea-report/4_provolone_recipes/>
-
-<!-- TODO (skill author): if your team maintains a fork / extension of PROVOLONE, link it here -->
 
 ---
 
@@ -64,14 +62,12 @@ Data analysis steps are not settled yet: the ORDEA recipe currently uses `aaao:Z
 
 > **Key decision rule:** if the step's output makes a claim *about* the input (e.g., "this image is a landscape"), it is `ZE17`. If it merely transforms or moves data without claiming anything about its content, it is `D7`.
 
-<!-- TODO (skill author): add any project-specific rule-of-thumb cases that come up repeatedly -->
-
 ### Layer 3 — Semantics of predictions (the "propositional statuses")
 The propositional output of a `ZE17` step is modelled as an institutional fact:
 - `ZE4 Classificatory Status` — class labels assigned to an object
 - `ZE12 Referential Status` — what a segment refers to / represents / depicts
 - `ZE14 Similarity Status` — similarity between pairs of objects
-- `ZE60 Event Locative Status` — location ascribed to an event (e.g., place of creation)
+- `ZE60 Evental Locative Status` — location ascribed to an event (e.g., place of creation)
 
 Confidence scores attach to these statuses via `E54 Dimension` + `E58 Measurement Unit`.
 
@@ -96,8 +92,6 @@ A filled example is in **`examples/grp-image-classification-questionnaire.md`**.
 
 ### Phase 2 — Create the metadata
 Open **`references/creation.md`**, check its [coverage table](references/creation.md#coverage), and use the template(s) matching the step type and (if applicable) the propositional status. Each template lists required and optional fields with their CIDOC-CRM / CRMdig / AAAo mappings and links to a validated JSON-LD example in **`examples/recipes/`**. Model time-spans and URL identifiers as in **`references/timestamps-and-urls.md`**.
-
-<!-- TODO (skill author): note any field-level conventions specific to your project (e.g., required vs. optional, naming) -->
 
 ### Phase 3 — Serialize / output
 Open **`references/output.md`** for:
@@ -151,8 +145,6 @@ The [coverage table](references/creation.md#coverage) in `references/creation.md
 
 ## Conventions
 
-<!-- TODO (skill author): fill these in for your project -->
-
 - **URI namespace (entities):** a per-project base IRI bound to a prefix in the local JSON-LD context (GRP: `https://resource.swissartresearch.net/sari-image-classification/`). Ask if undecided; use `https://examples.swissartresearch.net/` for drafts. Paths follow `references/output.md#uris` (`{base}digitalreading/{slug}`, child nodes `<parent>/{role}`).
 - **URI namespace (vocabulary):** `provoc:` = `https://vocabulary.swissartresearch.net/provolone/` (SARI PROVOLONE vocabulary; all concepts are listed in `references/vocabulary.md`)
 - **Concept IRIs:** for each slot, use (1) the user's vocabulary if it covers that slot, else (2) the SARI vocabulary, else (3) ask the user. Never invent concept IRIs.
@@ -160,14 +152,12 @@ The [coverage table](references/creation.md#coverage) in `references/creation.md
 - **Timestamps:** every step and every assertion gets a `timespan` (`P4_has_time-span` → `E52 Time-Span`, id `<parent-id>/timespan`) carrying `begin_of_the_begin` / `end_of_the_end` as full `xsd:dateTime` with timezone offset — never on the step itself. Use outer bounds when uncertain. See `references/timestamps-and-urls.md`.
 - **URLs:** resources get a URL `Identifier` (id `<node-id>/url`) alongside their relative local path, preferring PIDs and commit-pinned permalinks; `has_target` uses the authoritative Digital Object URI. No `file://` IRIs.
 - **Confidence scores:** numeric, modelled as `E54 Dimension` (never as strings)
-- **Step linking:** `<TODO — `has_dependency` / `P20_had_specific_purpose` / project-specific property>`
+- **Step linking:** `has_dependency` (`crm:P20_had_specific_purpose`) goes from a step to the **subsequent** step, which must be described in the graph with its `type`. `part_of` links a step to its project. See `references/creation.md#linking-between-steps`.
 - **Default output format:** JSON-LD; Turtle for review; RDF/XML generated for delivery when required. TriG (one named graph per provenance record) when the user wants to load into a triple store. Ask which formats they want; don't assume.
 
 ---
 
 ## Anti-patterns
-
-<!-- TODO (skill author): expand with patterns observed in real reviews -->
 
 - ❌ Mixing PROV-O classes (`prov:Entity`, `prov:Activity`, `prov:Agent`) into PROVOLONE output. Use the CIDOC-CRM/CRMdig/AAAo equivalents.
 - ❌ Encoding confidence scores as strings (WADM-style). Use `E54 Dimension` with a numeric value.
@@ -205,5 +195,3 @@ The [coverage table](references/creation.md#coverage) in `references/creation.md
 - **`scripts/fetch_vocabulary.py`** — Builds a vocabulary lookup table from a SPARQL endpoint, SKOS file, or CSV. Use it to create tables for the user's own vocabularies (written to their project, not this folder).
 
 - **`examples/grp-image-classification-questionnaire.md`** — Filled pipeline provenance questionnaire (GRP image classification); reference for Phase 1.
-
-<!-- TODO (skill author): if you add more references (e.g., a project-specific `examples/` folder with full pipeline serialisations), list them here. -->

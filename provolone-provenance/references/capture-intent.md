@@ -234,7 +234,7 @@ Use this when filling section 6A and deciding which `creation.md` template to op
 | Image classification | `ZE4` Classificatory Status |
 | Image similarity | `ZE14` Similarity Status |
 | Image segmentation | `ZE12` Referential Status |
-| Geo-referencing | `ZE60` Event Locative Status |
+| Geo-referencing | `ZE60` Evental Locative Status |
 | Colour-scheme extraction | `ZE4` or attribute assignment pattern (see ORDEA recipes) |
 
 These tables map the questionnaire to PROVOLONE classes. Which of them have a template and a validated example is listed once, in the [coverage table](creation.md#coverage). Geo-referencing and colour-scheme extraction have no recipe yet.

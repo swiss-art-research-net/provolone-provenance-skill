@@ -181,7 +181,7 @@ This skill targets CIDOC-CRM / CRMdig / AAAo provenance for pipeline documentati
 - [ ] Add `skills-ref validate` to CI to check frontmatter and folder naming
 - [ ] Test skill discovery and invocation on Claude Code and OpenCode
 - [ ] Add a short description variant (≤200 chars) for Claude.ai web uploads
-- [ ] Fill in remaining project-specific conventions in `SKILL.md` (step-linking properties)
+- [x] Fill in the project-specific conventions in `SKILL.md` (step-linking properties)
 - [ ] Publish to a skills registry (e.g. [skills.sh](https://skills.sh)) for one-command installs
 - [ ] Add an `install.sh` helper script for symlink-based setup across agents
 

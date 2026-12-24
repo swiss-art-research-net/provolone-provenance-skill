@@ -120,7 +120,7 @@ PREFIX aaao:   <https://ontology.swissartresearch.net/aaao/>
 SELECT ?node WHERE {
   VALUES ?class { aaao:ZE17_Digital_Reading crmdig:D7_Digital_Machine_Event
                   aaao:ZE4_Classificatory_Status aaao:ZE12_Referential_Status
-                  aaao:ZE14_Similarity_Status aaao:ZE60_Event_Locative_Status }
+                  aaao:ZE14_Similarity_Status aaao:ZE60_Evental_Locative_Status }
   ?node a ?class .
   FILTER NOT EXISTS { ?node crm:P4_has_time-span ?ts }
 }

@@ -128,7 +128,7 @@ The base IRI is a **per-project setting**, bound to the entity prefix (`ex:` in 
 | Classificatory status | `ZE4` | `{base}classificatorystatus/{id}` | `ex:classificatorystatus/0000b571…` |
 | Referential status | `ZE12` | `{base}referentialstatus/{id}` | — |
 | Similarity status | `ZE14` | `{base}similaritystatus/{id}` | — |
-| Event locative status | `ZE60` | `{base}eventlocativestatus/{id}` | — |
+| Evental locative status | `ZE60` | `{base}eventlocativestatus/{id}` | — |
 | Named graph (TriG only) | — | `{base}graph/{slug}` | `ex:graph/prediction` |
 | Actor | `E39` | `{base}actor/{slug}` | `ex:actor/matteo-romanello` |
 | Type (project-local) | `E55` | `{base}type/{slug}` | `ex:type/project-lead-operator` |
