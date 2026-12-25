@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python 3.10+ and the packages in scripts/requirements.txt (pyshacl, rdflib, pyyaml; network only to install them). Validation runs offline with scripts/validate.py --no-online-ontologies. Compatible with Agent Skills clients including Claude Code, OpenCode, and Cursor.
 metadata:
   author: SARI / University of Zurich
-  version: "0.3.0"
+  version: "0.4.0"
   project: ARDEAH
 ---
 
