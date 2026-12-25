@@ -84,7 +84,7 @@ Use the project's existing URL identifier pattern, with the stable id `<node-id>
   "type": "Identifier",
   "content": "https://github.com/<org>/<repo>/blob/<commit-sha>/notebooks/train.ipynb",
   "classified_as": {
-    "id": "http://vocab.getty.edu/aat/300404630",
+    "id": "https://vocab.getty.edu/aat/300404630",
     "type": "Type",
     "_label": "URL"
   }

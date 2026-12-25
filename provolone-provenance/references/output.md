@@ -153,7 +153,7 @@ Nodes that only describe a parent get `{parent-iri}/{role}`:
 
 If a parent needs several children with the same role, use a more specific role name (`/doi` next to `/url`). These role names intentionally replace the ORDEA recipes' numbered `/appellation/{n}` and `/linguisticobject/{n}` segments.
 
-Classify URL identifiers with `http://vocab.getty.edu/aat/300404630`, labelled with `_label` (GRP's current data uses `https://` and `rdfs:label`; prefer the form here).
+Classify URL identifiers with `https://vocab.getty.edu/aat/300404630` (the form the validated recipes use), as a typed node `{"id", "type": "Type", "_label": "URL"}`.
 
 ### Minting instance IDs
 
@@ -191,6 +191,29 @@ IDs must be **deterministic**: regenerating from the same inputs gives the same 
 Including the step IRI keeps different runs apart, and including the label keeps multiple labels on one target apart.
 
 **Reusing an existing per-item hash is fine** if it is unique per assertion within the project namespace. GRP does this: its status IDs are the images' `localIdentifier`, which `sari-iiif-clip-search` computes as BLAKE2b (20-byte digest) of the **IIIF URL string**, not of the image content. That is unique because GRP stores one prediction per image, but it changes if an IIIF URL is renamed, and it would collide if the pipeline stored several labels per image or a second run reused the IDs.
+
+---
+
+## Building the record from YAML
+
+For the entities and the steps (not the statuses), do not write JSON-LD by hand: write a short YAML file and let **`scripts/build_provenance.py`** produce the JSON-LD, Turtle or TriG. It is the cheapest way to stay within a small context window, because the YAML is about a third of the size of the JSON-LD it produces and the script applies every IRI, child-node and typing rule of this file.
+
+```
+python scripts/build_provenance.py provenance/pipeline.yml -o provenance/pipeline.jsonld
+python scripts/build_provenance.py provenance/pipeline.yml -o provenance/pipeline.ttl --format turtle   # or trig
+python scripts/build_provenance.py provenance/pipeline.yml --check                                      # check only
+```
+
+Start from [`examples/build/pipeline.yml`](../examples/build/pipeline.yml), which uses every key (schema `provolone-build/1`). Sections: `base`, `project`, `actors`, `software`, `digital_objects`, `services`, `steps`. A step has `kind` (`digital_reading` = ZE17, `digital_machine_event` = D7), `type` (a step type of [`vocabulary.md`](vocabulary.md)), optional `tasks` (task types, a second `classified_as`), a required `timespan`, and lists of slugs for `inputs`, `models`, `outputs`, `code`, `services`, `actors`, `log_files` and `next` (`has_dependency`). Rules the script enforces:
+
+- Unknown keys, missing required fields (including the identifier, name and description the shapes need), duplicate slugs, unresolved slugs, bad or inverted timestamps and `provoc:` concepts that are not in `vocabulary.md` all fail with the path of the problem, and all of them are listed at once. Nothing is dropped silently, and no concept IRI is minted.
+- A concept that is not `provoc:` is written as `{id, label}`; its prefix must be declared in `prefixes`.
+- The time-span is required by this skill's convention. The step shapes do not require one (PROM.11 only requires `begin` and `end` when a time-span exists), so use the evidence rules of [`timestamps-and-urls.md`](timestamps-and-urls.md).
+- Output is byte-identical for the same YAML: slugs derive from names, order is fixed, there is no clock or randomness.
+- Before writing, the script parses its own JSON-LD with the pinned contexts and compares the triples with the ones the YAML implies, so a relation that a context would drop fails the build.
+- Statuses (ZE4, ZE12, ZE14, ZE60) are out of scope (a `statuses` key is rejected): add them with a project-specific generator, see below.
+
+Run `scripts/validate.py --no-online-ontologies` on the result as in Phase 2; the output of the example validates.
 
 ---
 

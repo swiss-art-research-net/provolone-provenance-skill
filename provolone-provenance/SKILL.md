@@ -2,7 +2,7 @@
 name: provolone-provenance
 description: Create, serialize, and validate PROVOLONE provenance metadata for data processing and enrichment pipelines. PROVOLONE is a CIDOC-CRM / CRMdig / AAAo-based approach (NOT PROV-O) for documenting digital reading pipelines, individual pipeline steps (labelling, model training, prediction, data transformation, data analysis), and the semantics of machine-generated annotations (classifications, similarities, segmentations, geo-references, colour-scheme extractions). Use this skill whenever the user mentions PROVOLONE, provenance for ML or data pipelines, digital reading, CRMdig provenance, annotation provenance, ZE17, ZE14, or wants to document a pipeline run, training step, prediction, transformation, or enrichment in CIDOC-CRM-compatible RDF — even if they don't explicitly say "PROVOLONE".
 license: MIT
-compatibility: Requires Python 3.10+ and the packages in scripts/requirements.txt (pyshacl, rdflib; network only to install them). Validation runs offline with scripts/validate.py --no-online-ontologies. Compatible with Agent Skills clients including Claude Code, OpenCode, and Cursor.
+compatibility: Requires Python 3.10+ and the packages in scripts/requirements.txt (pyshacl, rdflib, pyyaml; network only to install them). Validation runs offline with scripts/validate.py --no-online-ontologies. Compatible with Agent Skills clients including Claude Code, OpenCode, and Cursor.
 metadata:
   author: SARI / University of Zurich
   version: "0.3.0"
@@ -100,13 +100,14 @@ A filled example is in **`examples/grp-image-classification-questionnaire.md`**.
 ### Phase 2 — Create the metadata
 Open **`references/creation.md`**, check its [coverage table](references/creation.md#coverage), and use the template(s) matching the step type and (if applicable) the propositional status. Each template lists required and optional fields with their CIDOC-CRM / CRMdig / AAAo mappings and links to a validated JSON-LD example in **`examples/recipes/`**. Model time-spans and URL identifiers as in **`references/timestamps-and-urls.md`**.
 
-**Write and validate one step at a time.** Write the output file in the user's project as JSON-LD (convert to other formats in Phase 3). Add the entities and the first step, then run `python scripts/validate.py --no-online-ontologies <file>`, fix what it reports, and set the step to `validated` in `provenance/PROGRESS.md` before you start the next step. When you write step N, also add `has_dependency` from step N−1 to it, so no link points at a node that is not in the file yet. Do not draft all steps first and validate at the end, and never keep drafts only in the conversation: the file on disk is the deliverable.
+**Write and validate one step at a time.** Write the output file in the user's project as JSON-LD (convert to other formats in Phase 3). For the entities and steps you can write a short YAML file instead and build the JSON-LD with `python scripts/build_provenance.py` (see the YAML section of `references/output.md`); it reports every missing field at once, covers task types, and gives byte-identical output. Add the entities and the first step, then run `python scripts/validate.py --no-online-ontologies <file>`, fix what it reports, and set the step to `validated` in `provenance/PROGRESS.md` before you start the next step. When you write step N, also add `has_dependency` from step N−1 to it, so no link points at a node that is not in the file yet. Do not draft all steps first and validate at the end, and never keep drafts only in the conversation: the file on disk is the deliverable.
 
 ### Phase 3 — Serialize / output
 Open **`references/output.md`** for:
 - Output formats (JSON-LD default, Turtle for review, TriG for triple stores, RDF/XML for delivery; the user chooses) and round-trip checks
 - JSON-LD contexts and their pitfalls (type-scoped ZE4 context, silently dropped undefined terms)
 - URI templates per entity type and child node, and rules for minting deterministic IDs
+- Building JSON-LD, Turtle or TriG from a short YAML file with `scripts/build_provenance.py`
 - The template-plus-generator pattern for large outputs
 
 ### Phase 4 — Validate
@@ -206,6 +207,8 @@ The [coverage table](references/creation.md#coverage) in `references/creation.md
 - **`examples/recipes/`** — Validated JSON-LD examples copied from the ORDEA recipes, with `manifest.json` (expected validation result per example). Never edit by hand; they are synced from the docs repository (see the README, *Maintaining the skill*).
 
 - **`scripts/validate.py`** — Validates JSON-LD / Turtle / TriG against all `shapes/*.ttl` files. See `scripts/requirements.txt`.
+
+- **`scripts/build_provenance.py`** — Builds the project, actors, software, digital objects, services and steps (including task types) from a short YAML file into JSON-LD, Turtle or TriG. Reports every error at once, never mints concept IRIs, deterministic output. Template: `examples/build/pipeline.yml`.
 
 - **`scripts/fetch_vocabulary.py`** — Builds a vocabulary lookup table from a SPARQL endpoint, SKOS file, or CSV. Use it to create tables for the user's own vocabularies (written to their project, not this folder).
 

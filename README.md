@@ -47,11 +47,13 @@ provolone-provenance-skill/           # repository root (docs, future CI)
     │   ├── validate.py               # CLI validator (offline-capable; also loads pinned contexts)
     │   ├── fetch_vocabulary.py       # builds vocabulary lookup tables
     │   ├── sync_recipes.py           # copies recipe examples from the docs repository
+    │   ├── build_provenance.py       # builds JSON-LD / Turtle / TriG from a short YAML file
     │   ├── check_examples.py         # validates the examples against the shapes
     │   ├── contexts/                 # pinned JSON-LD contexts (offline validation)
     │   ├── data/                     # class hierarchy axioms for validation
     │   └── requirements.txt
     └── examples/
+        ├── build/pipeline.yml        # input of build_provenance.py (every key)
         ├── grp-image-classification-questionnaire.md
         └── recipes/                  # validated JSON-LD examples + manifest.json
 ```
@@ -102,7 +104,7 @@ pip install -r scripts/requirements.txt
 python scripts/validate.py --no-online-ontologies path/to/metadata.jsonld
 ```
 
-The script loads all `shapes/*.ttl` files and reports SHACL violations. With `--no-online-ontologies` it needs no network access: the JSON-LD contexts (`scripts/contexts/`) and the subclass axioms (`scripts/data/subclass-axioms.ttl`, always loaded) are bundled. It exits with the install command if `pyshacl` or `rdflib` is missing. See `provolone-provenance/references/validation.md` for shape organisation, required ontologies, and interpretation of results.
+The script loads all `shapes/*.ttl` files and reports SHACL violations. With `--no-online-ontologies` it needs no network access: the JSON-LD contexts (`scripts/contexts/`) and the subclass axioms (`scripts/data/subclass-axioms.ttl`, always loaded) are bundled. It exits with the install command if `pyshacl` or `rdflib` is missing. `scripts/build_provenance.py pipeline.yml -o out.jsonld [--format jsonld|turtle|trig] [--check]` builds the entities and steps from a short YAML file (template: `examples/build/pipeline.yml`, schema `provolone-build/1`; needs `pyyaml`, which `requirements.txt` includes). It lists all errors at once and produces byte-identical output; statuses are out of scope. See `provolone-provenance/references/validation.md` for shape organisation, required ontologies, and interpretation of results.
 
 ## Vocabularies
 
@@ -146,7 +148,7 @@ python scripts/check_examples.py                        # validate every example
 
 `sync_recipes.py` writes one `<section>.jsonld` per example, refreshes the pinned contexts in `scripts/contexts/` (so validation works offline) and records the docs commit in `examples/recipes/manifest.json`. A new `###` section in the recipes needs a manifest entry (the script warns).
 
-`check_examples.py` validates each example with the shapes in `shapes/` and compares the result with its manifest entry:
+`check_examples.py` also builds `examples/build/pipeline.yml` and checks that the result conforms and is byte-identical across runs. It validates each recipe example with the shapes in `shapes/` and compares the result with its manifest entry:
 
 | `expect` | Meaning |
 | --- | --- |

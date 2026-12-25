@@ -19,6 +19,11 @@ For every entry of `examples/recipes/manifest.json` the script checks that
       - `pending`: not validated; the `replacement` file must conform;
   * the `anchor` exists as a heading in `references/creation.md`.
 
+It also builds `examples/build/pipeline.yml` with `build_provenance.py` and checks that
+the JSON-LD conforms, that the shapes for the project, software, digital objects,
+services and prediction steps apply to it, and that JSON-LD, Turtle and TriG come out
+byte-identical under different hash seeds.
+
     python scripts/check_examples.py            # all examples
     python scripts/check_examples.py project    # only manifest entries whose file name contains "project"
 """
@@ -27,8 +32,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -41,6 +49,8 @@ from rdflib import RDF, RDFS, Graph, Namespace, URIRef  # noqa: E402
 SKILL_ROOT = SCRIPTS.parent
 EXAMPLES_DIR = SKILL_ROOT / "examples" / "recipes"
 MANIFEST = EXAMPLES_DIR / "manifest.json"
+BUILD_EXAMPLE = SKILL_ROOT / "examples" / "build" / "pipeline.yml"
+BUILD_SHAPES = ["PROM.15", "PROM.7", "PROM.17", "PROM.1", "PROM.4"]
 CREATION_MD = SKILL_ROOT / "references" / "creation.md"
 SH = Namespace("http://www.w3.org/ns/shacl#")
 
@@ -131,6 +141,37 @@ def check_entry(entry: dict, shapes: Graph, ontology: Graph) -> list[str]:
     return problems
 
 
+def check_builder(shapes: Graph, ontology: Graph) -> list[str]:
+    """Build the example YAML: conforming, shapes applied, and byte-identical across runs."""
+    if not BUILD_EXAMPLE.exists():
+        return ["examples/build/pipeline.yml is missing"]
+    problems: list[str] = []
+    script = SCRIPTS / "build_provenance.py"
+    outputs: dict[str, list[str]] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for fmt in ("jsonld", "turtle", "trig"):
+            for seed in ("1", "2"):
+                target = Path(tmp) / f"{fmt}-{seed}"
+                run = subprocess.run(
+                    [sys.executable, str(script), str(BUILD_EXAMPLE), "-o", str(target), "--format", fmt],
+                    capture_output=True, text=True, env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONDONTWRITEBYTECODE": "1"},
+                )
+                if run.returncode != 0:
+                    return [f"build_provenance.py --format {fmt} failed: {run.stderr.strip()}"]
+                outputs.setdefault(fmt, []).append(target.read_text(encoding="utf-8"))
+            if outputs[fmt][0] != outputs[fmt][1]:
+                problems.append(f"{fmt} output differs between two runs (not deterministic)")
+        jsonld = Path(tmp) / "pipeline.jsonld"
+        jsonld.write_text(outputs["jsonld"][0], encoding="utf-8")
+        data = load_example(jsonld)
+    for wanted in BUILD_SHAPES:
+        if not applied_nodes(shapes, ontology, data, wanted):
+            problems.append(f"shape {wanted} does not apply to the built example: a pass would be vacuous")
+    for shape, component in sorted(run_validation(data, shapes, ontology)):
+        problems.append(f"unexpected violation {shape} / {component}")
+    return problems
+
+
 def check_manifest_structure(manifest: dict) -> list[str]:
     problems = []
     listed = set()
@@ -182,6 +223,15 @@ def main() -> int:
                 print(f"       {problem}")
         else:
             print(f"ok   {entry['file']} ({outcome}; {entry['status']})")
+    if not args.only or any(token in "build/pipeline.yml" for token in args.only):
+        problems = check_builder(shapes, ontology)
+        if problems:
+            failures += 1
+            print("FAIL examples/build/pipeline.yml (built with build_provenance.py)")
+            for problem in problems:
+                print(f"       {problem}")
+        else:
+            print("ok   examples/build/pipeline.yml (built with build_provenance.py; conforms; deterministic)")
     print(f"\n{failures} failing check(s)")
     return 1 if failures else 0
 

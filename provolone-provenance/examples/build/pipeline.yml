@@ -1,0 +1,112 @@
+# Input of scripts/build_provenance.py. Schema: provolone-build/1.
+# Build:  python scripts/build_provenance.py examples/build/pipeline.yml -o provenance/pipeline.jsonld
+# Formats: --format jsonld (default) | turtle | trig.   Check only: --check.
+#
+# Every key listed here is the complete vocabulary of the file: unknown keys are errors.
+# `provoc:` concepts must exist in references/vocabulary.md; any other concept is {id, label}.
+# Timestamps are quoted xsd:dateTime strings with an offset. A step time-span is a skill
+# convention (the step shapes do not require it); take the values from the run's evidence
+# (see references/timestamps-and-urls.md).
+
+schema: provolone-build/1
+
+base:
+  iri: https://resource.swissartresearch.net/sari-image-classification/   # must end in / or #
+  prefix: ex                                                               # prefix of the project's own IRIs
+
+# prefixes:                       # optional, for non-provoc concepts used as {id, label}
+#   aat: https://vocab.getty.edu/aat/
+
+# graph: sari-image-classification   # optional TriG graph slug (default: the project slug)
+
+project:
+  name: SARI Image Classification (GRP)
+  description: Classification of the GRP image collection and extraction of named entities from its captions.
+  participants:
+    - actor: matteo-romanello
+      role: ex:type/project-lead-operator
+      role_label: Project lead / operator
+
+actors:
+  - name: Matteo Romanello
+    kind: person                     # actor | person | group (person and group need `identifier`, group needs `description`)
+    identifier: https://orcid.org/0000-0000-0000-0000
+  - name: SARI Team
+    kind: group
+    identifier: https://example.org/groups/sari-team
+    description: The Swiss Art Research Infrastructure team at the University of Zurich.
+
+software:
+  - name: run-classification-script
+    description: Runs the classifier over the image collection.
+    path: scripts/run_classification.py
+  - name: run-ner-script
+    description: Runs named entity recognition over the image captions.
+    path: scripts/run_ner.py
+    url: https://github.com/example/grp/blob/main/scripts/run_ner.py
+
+digital_objects:
+  - name: Image collection
+    kind: dataset                    # dataset | model | omitted
+    description: The images to classify.
+    path: data/images
+  - name: YOLO11n-cls model
+    kind: model
+    description: Pretrained classification model.
+    path: models/yolo11n-cls.pt
+  - name: Predictions
+    description: One predicted class per image.
+    path: data/output/predictions.csv
+    url: https://github.com/example/grp/blob/main/data/output/predictions.csv
+  - name: Prediction log
+    description: Console log of the prediction run.
+    path: logs/prediction.log
+  - name: Captions
+    kind: dataset
+    description: The image captions.
+    path: data/captions.csv
+  - name: Caption entities
+    description: Named entities extracted from the captions.
+    path: data/output/entities.csv
+  - name: Gazetteer
+    description: An external authority file, referenced by its own IRI.
+    path: data/gazetteer.csv
+    iri: https://example.org/resource/gazetteer         # optional: use an IRI that already exists
+
+services:
+  - name: SARI SPARQL endpoint
+    description: Public SPARQL endpoint of the SARI knowledge graph.
+    type: provoc:SparqlEndpoint
+
+steps:
+  - name: Prediction
+    kind: digital_reading            # digital_reading -> ZE17 | digital_machine_event -> D7
+    type: provoc:Prediction          # a concept of the "Step type" section of references/vocabulary.md
+    tasks:                           # optional: concepts of the "Tasks" section, a second classified_as
+      - provoc:ImageClassification
+    description: Classifies every image with the pretrained model.
+    timespan:
+      begin: "2026-02-13T10:47:26+01:00"
+      end: "2026-02-13T11:02:40+01:00"
+    inputs: [image-collection]       # slugs of digital_objects
+    models: [yolo11n-cls-model]
+    outputs: [predictions]
+    code: [run-classification-script]   # slugs of software
+    actors: [matteo-romanello]          # slugs of actors
+    log_files: [prediction-log]
+    next: [named-entity-recognition]    # slugs of steps: has_dependency
+
+  - name: Named entity recognition
+    kind: digital_reading
+    type: provoc:Prediction
+    tasks:
+      - provoc:NamedEntityRecognition
+      - provoc:EntityLinking
+    description: Extracts and links named entities in the captions with a pretrained model.
+    timespan:
+      begin: "2026-02-13T11:10:00+01:00"
+      end: "2026-02-13T11:25:12+01:00"
+    inputs: [captions]
+    outputs: [caption-entities]
+    code: [run-ner-script]
+    services: [sari-sparql-endpoint]    # slugs of services

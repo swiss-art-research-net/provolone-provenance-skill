@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "provolone-provenance/examples/recipes/**"
+      - "provolone-provenance/examples/build/**"
       - "provolone-provenance/shapes/**"
       - "provolone-provenance/references/creation.md"
       - "provolone-provenance/scripts/**"
@@ -11,6 +12,7 @@ on:
   pull_request:
     paths:
       - "provolone-provenance/examples/recipes/**"
+      - "provolone-provenance/examples/build/**"
       - "provolone-provenance/shapes/**"
       - "provolone-provenance/references/creation.md"
       - "provolone-provenance/scripts/**"
