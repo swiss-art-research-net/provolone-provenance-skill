@@ -5,11 +5,32 @@ Use this questionnaire before generating any PROVOLONE metadata. It collects the
 ## How to use
 
 1. **Check for an existing filled questionnaire** in the user's project (e.g. `provenance/pipeline_provenance_questionnaire.md`). If one exists, read it first and extract answers — do not re-ask questions already answered.
-2. **If no questionnaire exists**, work through the sections below with the user (or infer from repo files, notebooks, and git history). Offer to save answers as `provenance/pipeline_provenance_questionnaire.md` in their project for reuse.
-3. **Resolve scope** before drilling into steps: full pipeline vs single step vs predictions only.
-4. **Settle vocabularies** (section 3) before mapping steps: the answer decides which concept IRIs every later phase uses.
+2. **If no questionnaire exists**, first infer what you can from the project: repo files, notebooks, code, configuration and git history. Fill the matching questionnaire sections from that. Include a [base IRI search](#find-an-existing-base-iri) before you ask anything.
+3. **Ask everything at once.** Collect every open decision into a single message, as described in [Ask everything at once](#ask-everything-at-once). Do not ask in several rounds, and do not start Phase 2 while a decision is open.
+4. **Write the answers to the questionnaire file immediately** (`provenance/pipeline_provenance_questionnaire.md` in the user's project), then continue. An answer that exists only in the conversation is lost on the next context reset. **Phase 1 is complete only when this file exists on disk**; also create `provenance/PROGRESS.md` ([template](#progress-file-template)).
 5. **Map each step** to a PROVOLONE step type and event class (`D7` vs `ZE17`) using the table in [Step type mapping](#step-type-mapping).
-6. **Carry forward** the checklist at the end into Phase 2 (`creation.md`).
+6. **Carry forward** the checklist at the end into Phase 2 ([`coverage.md`](coverage.md)).
+
+## Ask everything at once
+
+Questions that arrive one at a time over hours waste the user's time, and answers that come late change decisions already made. Before the first question, do the inspection from step 2 above and the base IRI search below. Then send **one message** with every decision that is still open, each with the default you propose, so that the user can answer "defaults". Ask only what the project cannot answer.
+
+| Decision | What to ask | Where recorded |
+| --- | --- | --- |
+| Scope | Full pipeline, a subset of steps, or predictions only? **Sample or full output** (e.g. the first N predictions, one example per step type, or everything)? | section 2 |
+| Output formats | JSON-LD (default), Turtle, TriG, RDF/XML? | section 2 |
+| Vocabularies | Own vocabularies, taxonomies or tagsets, and which slots they cover (step types, task types, class labels, service types)? Otherwise "SARI for all slots". | section 3 |
+| Base IRI | The base IRI and prefix for entity IRIs: the one found in the project (offer it), the example namespace for drafts, or a new one? | section 2 |
+| Actors and roles | Which people or institutions took part, in which role? | section 4 |
+| Score typing | **Only if scores will be modelled:** which concept types the score `Dimension` (the SARI score concept, another vocabulary, or untyped)? See [`known-deviations.md`](known-deviations.md#score-type). | section 3 |
+
+Add anything else that the inspection could not settle and that blocks a later step (for example a missing timestamp source). If a new decision turns up later, note it in the questionnaire under "Open questions" and ask it together with the next one; do not interrupt for single questions.
+
+### Find an existing base IRI
+
+Before asking for a base IRI, look for the namespace the pipeline already uses: `@base` / `@prefix` / `PREFIX` lines in existing RDF or JSON-LD, a `@context` in the repo, and settings or constants in code and configuration named like `base_uri`, `base_iri`, `namespace`, `NS` or `RESOURCE_URI`. Offer what you find as an option, with the file it came from.
+
+Never print secrets. Do not read or quote `.env`, credential or key files line by line: search for a specific name-like key, and quote only a value that is an IRI. Do not echo tokens, passwords or API keys, in the chat or in the questionnaire.
 
 **Worked example (filled):** [`examples/grp-image-classification-questionnaire.md`](../examples/grp-image-classification-questionnaire.md)
 
@@ -20,14 +41,16 @@ Use this questionnaire before generating any PROVOLONE metadata. It collects the
 - **Title** — What is the title of this pipeline documentation?
 - **Completion time** — From which file(s) can the completion time of this questionnaire be derived? (git history, export timestamps, …)
 - **Storage path** — Which repository/path stores this document?
+- **Open questions** — Decisions that are not answered yet. Ask them together with the next question, never one by one.
 
 ## 2) Scope and intent
 
 - **One-sentence purpose** — What is the pipeline expected to do?
 - **Coverage** — Full pipeline or a subset of steps? Which steps?
+- **Sample or full output** — Whole pipeline record, or a sample (first N predictions, one example per step type)?
 - **Output format** — JSON-LD (default), Turtle, TriG (named graphs, for loading into a triple store), RDF/XML? The user's choice; ask, don't assume. See [`output.md`](output.md#formats).
 - **Validation** — Should the result be validated against SHACL shapes?
-- **IRIs** — Are entity IRIs already minted, or do they need to be generated?
+- **IRIs** — Are entity IRIs already minted, or do they need to be generated? What is the base IRI and prefix (offer one found in the project)?
 
 ---
 
@@ -60,7 +83,7 @@ Record the outcome per slot:
 | Slot | Vocabulary | Lookup table |
 | --- | --- | --- |
 | Step types | SARI PROVOLONE | skill `references/vocabulary.md` |
-| Task types | … | … |
+| Task types (second `classified_as` on the step) | … | … |
 | Score types | … | … |
 | Class labels | … | … |
 | Service types | … | … |
@@ -115,11 +138,14 @@ Repeat this block **once per step** in the pipeline. Copy the block for each ste
 | --- | --- |
 | Step name | `_label`, step IRI |
 | Step type | `classified_as` → `provoc:Labelling`, `provoc:Training`, `provoc:Prediction`, `provoc:Transformation`, … |
+| Task type (optional) | a second `classified_as` → a concept of the task vocabulary, e.g. `provoc:NamedEntityRecognition` |
 | Short description | `referred_to_by` → `LinguisticObject` |
 | Event class | `DigitalReading` (`ZE17`) or `DigitalMachineEvent` (`D7`) — see [Step type mapping](#step-type-mapping) |
 
 - What is the **step name**?
 - What is the **step type**? (Labelling / ModelTraining / Prediction / DataTransformation / DataAnalysis)
+- What **task** does the step perform (named entity recognition, image classification, …)? Take the concept from the task vocabulary (section 3); it is added as a second `classified_as`, next to the step type.
+- Is the model **pretrained** (no training step documented)? That is still a Prediction step.
 - What is the **short human-readable description**?
 
 #### B. Time and context
@@ -136,7 +162,8 @@ Repeat this block **once per step** in the pipeline. Copy the block for each ste
 - From which file(s) can this step's **end time** be derived?
 - For each: how was the value **derived**, and what was **assumed** (timezone, outer bound)?
 
-Rank sources as in [`timestamps-and-urls.md`](timestamps-and-urls.md#where-to-find-the-evidence): tool logs and embedded artifact metadata first, file modification times only as a last resort.
+Rank sources as in [`timestamps-and-urls.md`](timestamps-and-urls.md#where-to-find-the-evidence): tool logs and embedded artifact metadata first, file modification times only as a last resort. A commit that adds a script dates the code, not the run.
+- List **every candidate** date you found (log, embedded metadata, commit, file mtime), with its source and what it measures, also those that disagree with the one you chose or look weak. See [When sources disagree](timestamps-and-urls.md#when-sources-disagree).
 - Which **project** does this step belong to?
 - Which **previous step(s)** must complete before this one?
 - Which **next step(s)** depend on this one?
@@ -215,7 +242,7 @@ Maps to Layer 3 — status instances (`ZE4`, `ZE12`, `ZE14`, `ZE60`).
 
 ## Step type mapping
 
-Use this when filling section 6A and deciding which `creation.md` template to open.
+Use this when filling section 6A and deciding which [step file](coverage.md#coverage) to open.
 
 | Questionnaire step type | `provoc:` concept | Event class | Propositional output? |
 | --- | --- | --- | --- |
@@ -234,10 +261,10 @@ Use this when filling section 6A and deciding which `creation.md` template to op
 | Image classification | `ZE4` Classificatory Status |
 | Image similarity | `ZE14` Similarity Status |
 | Image segmentation | `ZE12` Referential Status |
-| Geo-referencing | `ZE60` Event Locative Status |
+| Geo-referencing | `ZE60` Evental Locative Status |
 | Colour-scheme extraction | `ZE4` or attribute assignment pattern (see ORDEA recipes) |
 
-These tables map the questionnaire to PROVOLONE classes. Which of them have a template and a validated example is listed once, in the [coverage table](creation.md#coverage). Geo-referencing and colour-scheme extraction have no recipe yet.
+These tables map the questionnaire to PROVOLONE classes. Which of them have a template and a validated example is listed once, in the [coverage table](coverage.md#coverage). Geo-referencing and colour-scheme extraction have no recipe yet.
 
 **Step or pipeline type not in these tables or not covered by the coverage table?** Tell the user it is not covered by the reference examples, ask for their own vocabulary for any missing concept, and follow [Undocumented pipelines and steps](../SKILL.md#undocumented-pipelines-and-steps) in `SKILL.md`: model the step, its inputs/outputs, software, actors and timing, but no new status class for the output.
 
@@ -247,6 +274,8 @@ These tables map the questionnaire to PROVOLONE classes. Which of them have a te
 
 Before moving to Phase 2, confirm:
 
+- [ ] `provenance/pipeline_provenance_questionnaire.md` is **saved in the user's project** (not only shown in the chat), and `provenance/PROGRESS.md` exists
+- [ ] All open decisions were asked in **one** message (scope incl. sample or full output, formats, vocabularies, base IRI, actors and roles, score typing if scores are modelled), and the answers are written to the questionnaire
 - [ ] Scope is clear (full pipeline / single step / predictions only)
 - [ ] Vocabulary source is decided for every slot used, with a lookup table for each (section 3)
 - [ ] Project context is captured (section 4)
@@ -258,6 +287,35 @@ Before moving to Phase 2, confirm:
 - [ ] Prediction steps have a section 7 block (status class, scope, target IRI strategy)
 - [ ] Output format(s) chosen by the user (JSON-LD, Turtle, TriG, RDF/XML) and validation requirement are decided
 - [ ] IRI strategy is decided (existing vs to be minted)
-- [ ] Steps or outputs not covered by the reference examples are flagged to the user, with partial coverage acknowledged
+- [ ] **Partial coverage was said to the user** for every step or output the skill does not fully cover (see the sample sentence below), and the reply is recorded in the questionnaire
 
-Then open **`references/creation.md`** for the matching templates.
+**Sample sentence for partial coverage** (adapt it, but always say it before generating anything): "Your step runs named entity recognition. The skill models it as a prediction step with the task concept *Named Entity Recognition* and the Ekistics tag concepts, but it has no template or status class for the extracted entities themselves. The provenance will therefore describe the process, its inputs and its output file, not the meaning of each entity found. Is that acceptable?"
+
+Then open **`references/coverage.md`** and, from its table, the one file for each step type and status you need.
+
+---
+
+## Progress file template
+
+`provenance/PROGRESS.md` is what you read after a context reset, together with the questionnaire. Keep it short and current: rewrite the lines, do not append a log.
+
+```markdown
+# Provenance progress
+
+## Decisions
+- Scope: <full pipeline | steps ... | sample of N>; output: <formats>; base IRI: <iri> (prefix <p>)
+- Vocabularies: <SARI for all slots | slot: vocabulary>; score typing: <...>
+- Open questions: <none | list>
+
+## Files
+- provenance/pipeline_provenance_questionnaire.md (Phase 1, done)
+- provenance/<output file> (Phase 2, steps written so far)
+
+## Steps
+| # | Step | Event class | State (pending / written / validated) |
+| --- | --- | --- | --- |
+| 1 | <name> | ZE17 | validated |
+
+## Next action
+<one concrete action, e.g. "write step 3 (prediction) into provenance/pipeline.jsonld, then validate">
+```

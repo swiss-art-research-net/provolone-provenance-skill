@@ -1,6 +1,6 @@
 # Phase 3 — Serialize and output
 
-How to write PROVOLONE metadata out: which format, which JSON-LD contexts, and which IRIs to give each node. Examples come from the GRP image classification pipeline ([`examples/grp-image-classification-questionnaire.md`](../examples/grp-image-classification-questionnaire.md)).
+How to write PROVOLONE metadata out: which format, which JSON-LD contexts, how to build the file from YAML, and how to handle large outputs. IRIs, child nodes and ids are in [`common.md`](common.md); a complete example is in [`worked-example.md`](worked-example.md). Examples come from the GRP image classification pipeline ([`examples/grp-image-classification-questionnaire.md`](../examples/grp-image-classification-questionnaire.md)).
 
 ---
 
@@ -29,7 +29,7 @@ A matching count does not prove nothing was lost — see [undefined terms](#unde
 
 ### TriG (named graphs)
 
-Put each **provenance record** in its own named graph: one documented pipeline run, or one step with its statuses. Leave the default graph empty. The graph IRI is `{base}graph/{slug}` (e.g. `ex:graph/prediction`), minted deterministically like other [named entities](#minting-instance-ids), so re-loading replaces the same graph. Convert the JSON-LD graph into a `Dataset` and bind the same prefixes as in the Turtle:
+Put each **provenance record** in its own named graph: one documented pipeline run, or one step with its statuses. Leave the default graph empty. The graph IRI is `{base}graph/{slug}` (e.g. `ex:graph/prediction`), minted deterministically like other named entities ([`common.md`](common.md#base-iri-and-slugs)), so re-loading replaces the same graph. Convert the JSON-LD graph into a `Dataset` and bind the same prefixes as in the Turtle:
 
 ```python
 from rdflib import Dataset, Graph, URIRef
@@ -87,7 +87,7 @@ Use the two shared contexts, in this order, followed by a project-local context 
   | `is_produced_by` | `aaao:ZP42i_was_intentionally_initiated_by` |
   | `confidence` | `aaao:ZP122_has_ascribed_dimension` |
 
-- **The project-local context** binds the entity prefix to the project's base IRI (see [URIs](#uris)), plus any taxonomy and vocabulary prefixes.
+- **The project-local context** binds the entity prefix to the project's base IRI (see [`common.md`](common.md#base-iri-and-slugs)), plus any taxonomy and vocabulary prefixes.
 
 ### Context pitfalls
 
@@ -103,94 +103,26 @@ So: every key must be a term from the contexts above, a prefixed IRI (`crm:P01i_
 
 ---
 
-## URIs
+## Building the record from YAML
 
-### Base IRI
+For the entities and the steps (not the statuses), do not write JSON-LD by hand: write a short YAML file and let **`scripts/build_provenance.py`** produce the JSON-LD, Turtle or TriG. It is the cheapest way to stay within a small context window, because the YAML is about a third of the size of the JSON-LD it produces and the script applies every IRI, child-node and typing rule of this file.
 
-The base IRI is a **per-project setting**, bound to the entity prefix (`ex:` in the examples) in the project-local context. Record it in the questionnaire (section 2, *IRIs*). If the project hasn't chosen one, ask; don't invent a domain. For drafts and examples, use `https://examples.swissartresearch.net/`.
+```
+python scripts/build_provenance.py provenance/pipeline.yml -o provenance/pipeline.jsonld
+python scripts/build_provenance.py provenance/pipeline.yml -o provenance/pipeline.ttl --format turtle   # or trig
+python scripts/build_provenance.py provenance/pipeline.yml --check                                      # check only
+```
 
-| Source | Base IRI |
-| --- | --- |
-| GRP (one namespace per project) | `https://resource.swissartresearch.net/sari-image-classification/` |
-| ORDEA recipes | `https://resource.swissartresearch.net/` |
+Start from [`examples/build/pipeline.yml`](../examples/build/pipeline.yml), which uses every key (schema `provolone-build/1`). Sections: `base`, `project`, `actors`, `software`, `digital_objects`, `services`, `steps`. A step has `kind` (`digital_reading` = ZE17, `digital_machine_event` = D7), `type` (a step type of [`vocabulary.md`](vocabulary.md)), optional `tasks` (task types, a second `classified_as`), a required `timespan`, and lists of slugs for `inputs`, `models`, `outputs`, `code`, `services`, `actors`, `log_files` and `next` (`has_dependency`). Rules the script enforces:
 
-### Entity templates
+- Unknown keys, missing required fields (including the identifier, name and description the shapes need), duplicate slugs, unresolved slugs, bad or inverted timestamps and `provoc:` concepts that are not in `vocabulary.md` all fail with the path of the problem, and all of them are listed at once. Nothing is dropped silently, and no concept IRI is minted.
+- A concept that is not `provoc:` is written as `{id, label}`; its prefix must be declared in `prefixes`.
+- The time-span is required by this skill's convention. The step shapes do not require one (PROM.11 only requires `begin` and `end` when a time-span exists), so use the evidence rules of [`timestamps-and-urls.md`](timestamps-and-urls.md).
+- Output is byte-identical for the same YAML: slugs derive from names, order is fixed, there is no clock or randomness.
+- Before writing, the script parses its own JSON-LD with the pinned contexts and compares the triples with the ones the YAML implies, so a relation that a context would drop fails the build.
+- Statuses (ZE4, ZE12, ZE14, ZE60) are out of scope (a `statuses` key is rejected): add them with a project-specific generator, see [Large outputs](#large-outputs-template-plus-generator) and [`status-ids.md`](status-ids.md).
 
-`{base}{segment}/{id}`. The segment is the class name, lowercased, without spaces.
-
-| Entity | Class | Template | GRP example |
-| --- | --- | --- | --- |
-| Project | `PE35` | `{base}project/{slug}` | `ex:project/sari-image-classification` |
-| Digital reading step | `ZE17` | `{base}digitalreading/{step-slug}` | `ex:digitalreading/prediction` |
-| Digital machine event step | `D7` | `{base}digitalmachineevent/{step-slug}` | — |
-| Software (code) | `D14` | `{base}software/{slug}` | `ex:software/run-dataset-classification-script` |
-| Digital object | `D1` | `{base}digitalobject/[{kind}/]{slug}` | `ex:digitalobject/model/yolo11n-cls-grp` |
-| Classificatory status | `ZE4` | `{base}classificatorystatus/{id}` | `ex:classificatorystatus/0000b571…` |
-| Referential status | `ZE12` | `{base}referentialstatus/{id}` | — |
-| Similarity status | `ZE14` | `{base}similaritystatus/{id}` | — |
-| Event locative status | `ZE60` | `{base}eventlocativestatus/{id}` | — |
-| Named graph (TriG only) | — | `{base}graph/{slug}` | `ex:graph/prediction` |
-| Actor | `E39` | `{base}actor/{slug}` | `ex:actor/matteo-romanello` |
-| Type (project-local) | `E55` | `{base}type/{slug}` | `ex:type/project-lead-operator` |
-
-- The optional `{kind}` groups digital objects (`dataset/`, `model/`). Models typed as `DigitalObject` go under `digitalobject/model/`, not `software/`.
-- Prefer external vocabularies for types (Getty AAT, Wikidata) or a dedicated taxonomy namespace (GRP: `classification_type:`) over `{base}type/`.
-- Assertion targets (`has_target`) keep the authoritative external URI of the digital object; never mint a local IRI for them (see [`timestamps-and-urls.md`](timestamps-and-urls.md#online-urls-instead-of-local-files)).
-
-### Child nodes
-
-Nodes that only describe a parent get `{parent-iri}/{role}`:
-
-| Role | Node | Example |
-| --- | --- | --- |
-| `name` | `Name` | `ex:software/train-yolo-notebook/name` |
-| `description` | `LinguisticObject` | `ex:digitalreading/prediction/description` |
-| `path` | `Identifier` (relative local path) | `ex:digitalobject/model/yolo11n-cls-grp/path` |
-| `url` | `Identifier` classified as URL | `ex:digitalobject/model/yolo11n-cls-grp/url` |
-| `timespan` | `TimeSpan` | `ex:digitalreading/prediction/timespan` |
-| `confidence` | `Dimension` | `ex:classificatorystatus/0000b571…/confidence` |
-| `participation/{actor-slug}` | `crm:PC14_carried_out_by` | `ex:project/sari-image-classification/participation/matteo-romanello` |
-
-If a parent needs several children with the same role, use a more specific role name (`/doi` next to `/url`). These role names intentionally replace the ORDEA recipes' numbered `/appellation/{n}` and `/linguisticobject/{n}` segments.
-
-Classify URL identifiers with `http://vocab.getty.edu/aat/300404630`, labelled with `_label` (GRP's current data uses `https://` and `rdfs:label`; prefer the form here).
-
-### Minting instance IDs
-
-IDs must be **deterministic**: regenerating from the same inputs gives the same IRIs. No random UUIDs, and no row numbers if row order can change.
-
-**Named entities** (projects, steps, software, digital objects, actors, local types) get a **slug**: lowercase ASCII, hyphen-separated, derived from the name (`model-training`, `yolo11n-cls-grp`). Leave dates out unless they are part of the identity. A re-run of a step is a separate event and needs its own slug (`prediction-2026-03`), otherwise its statuses collide with the first run's.
-
-**Statuses** get a **hash** of the values that make the assertion unique:
-
-1. Build a canonical key: the defining values as full, expanded IRIs (no prefixes), in a fixed order, joined with `|`.
-
-   | Status | Key |
-   | --- | --- |
-   | `ZE4` Classificatory | `{step IRI}\|{target URI}\|{class label IRI}` |
-   | `ZE14` Similarity | `{step IRI}\|{target A}\|{target B}`, with the two targets sorted if similarity is symmetric |
-   | `ZE12`, `ZE60`, others | `{step IRI}`, then the status's defining values (target, referent, place, …) in an order you document |
-
-2. Hash the UTF-8 key with BLAKE2b, 20-byte digest, and use the 40-character hex string as `{id}`:
-
-   ```python
-   from hashlib import blake2b
-
-   def status_id(*iris: str) -> str:
-       return blake2b("|".join(iris).encode("utf-8"), digest_size=20).hexdigest()
-
-   status_id(
-       "https://resource.swissartresearch.net/sari-image-classification/digitalreading/prediction",
-       "https://resource.gta.arch.ethz.ch/digitalobject/286326",
-       "https://resource.swissartresearch.net/type/classification/machine-produced-document",
-   )  # → ex:classificatorystatus/{this hash}
-   ```
-
-3. Document the key (fields, order, separator) next to the generator, so anyone can recompute an ID from the data.
-
-Including the step IRI keeps different runs apart, and including the label keeps multiple labels on one target apart.
-
-**Reusing an existing per-item hash is fine** if it is unique per assertion within the project namespace. GRP does this: its status IDs are the images' `localIdentifier`, which `sari-iiif-clip-search` computes as BLAKE2b (20-byte digest) of the **IIIF URL string**, not of the image content. That is unique because GRP stores one prediction per image, but it changes if an IIIF URL is renamed, and it would collide if the pipeline stored several labels per image or a second run reused the IDs.
+Run `scripts/validate.py --no-online-ontologies` on the result as in Phase 2; the output of the example validates.
 
 ---
 
@@ -206,108 +138,10 @@ Fix errors in the template or generator, never in generated files, then regenera
 
 ---
 
-## Worked example
-
-A prediction step and one of its classificatory statuses, trimmed from GRP (context as [above](#json-ld-contexts)):
-
-```json
-[
-  {
-    "id": "ex:digitalreading/prediction",
-    "type": "DigitalReading",
-    "_label": "GRP Image Classification Prediction",
-    "classified_as": "provoc:Prediction",
-    "part_of": { "id": "ex:project/sari-image-classification" },
-    "timespan": {
-      "id": "ex:digitalreading/prediction/timespan",
-      "type": "TimeSpan",
-      "begin_of_the_begin": "2026-02-13T10:47:26+01:00",
-      "end_of_the_end": "2026-03-24T10:14:33+01:00"
-    },
-    "model": { "id": "ex:digitalobject/model/yolo11n-cls-grp" },
-    "code": { "id": "ex:software/run-dataset-classification-script" },
-    "input": { "id": "ex:digitalobject/dataset/clip-data-images" },
-    "output": { "id": "ex:digitalobject/predictions-test-csv" }
-  },
-  {
-    "id": "ex:classificatorystatus/0000b5716da804138d730e6e937a184144c7ff10",
-    "type": "aaao:ZE4_Classificatory_Status",
-    "has_target": { "id": "https://resource.gta.arch.ethz.ch/digitalobject/286326", "type": "DigitalObject" },
-    "classified_as": {
-      "id": "classification_type:machine-produced-document",
-      "type": "Type",
-      "_label": "machine-produced document"
-    },
-    "is_produced_by": { "id": "ex:digitalreading/prediction" },
-    "timespan": {
-      "id": "ex:classificatorystatus/0000b5716da804138d730e6e937a184144c7ff10/timespan",
-      "type": "TimeSpan",
-      "begin_of_the_begin": "2026-02-13T10:47:26+01:00",
-      "end_of_the_end": "2026-03-24T10:14:33+01:00"
-    },
-    "confidence": {
-      "id": "ex:classificatorystatus/0000b5716da804138d730e6e937a184144c7ff10/confidence",
-      "type": "Dimension",
-      "value": 0.9973
-    }
-  }
-]
-```
-
-The same data in Turtle, as rdflib produces it (26 triples; `@base` shortens the project IRIs):
-
-```turtle
-@base <https://resource.swissartresearch.net/sari-image-classification/> .
-@prefix aaao: <https://ontology.swissartresearch.net/aaao/> .
-@prefix classification_type: <https://resource.swissartresearch.net/type/classification/> .
-@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
-@prefix crmdig: <http://www.ics.forth.gr/isl/CRMdig/> .
-@prefix provoc: <https://vocabulary.swissartresearch.net/provolone/> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-
-<digitalreading/prediction> a aaao:ZE17_Digital_Reading ;
-    rdfs:label "GRP Image Classification Prediction" ;
-    crm:P2_has_type provoc:Prediction ;
-    crm:P4_has_time-span <digitalreading/prediction/timespan> ;
-    crm:P9i_forms_part_of <project/sari-image-classification> ;
-    crmdig:L10_had_input <digitalobject/dataset/clip-data-images>,
-        <digitalobject/model/yolo11n-cls-grp> ;
-    crmdig:L11_had_output <digitalobject/predictions-test-csv> ;
-    crmdig:L23_used_software_or_firmware <software/run-dataset-classification-script> .
-
-<digitalreading/prediction/timespan> a crm:E52_Time-Span ;
-    crm:P82a_begin_of_the_begin "2026-02-13T10:47:26+01:00"^^xsd:dateTime ;
-    crm:P82b_end_of_the_end "2026-03-24T10:14:33+01:00"^^xsd:dateTime .
-
-<classificatorystatus/0000b5716da804138d730e6e937a184144c7ff10> a aaao:ZE4_Classificatory_Status ;
-    crm:P4_has_time-span <classificatorystatus/0000b5716da804138d730e6e937a184144c7ff10/timespan> ;
-    aaao:ZP11_has_classificatory_subject <https://resource.gta.arch.ethz.ch/digitalobject/286326> ;
-    aaao:ZP122_has_ascribed_dimension <classificatorystatus/0000b5716da804138d730e6e937a184144c7ff10/confidence> ;
-    aaao:ZP12_ascribes_classification classification_type:machine-produced-document ;
-    aaao:ZP42i_was_intentionally_initiated_by <digitalreading/prediction> .
-
-<classificatorystatus/0000b5716da804138d730e6e937a184144c7ff10/timespan> a crm:E52_Time-Span ;
-    crm:P82a_begin_of_the_begin "2026-02-13T10:47:26+01:00"^^xsd:dateTime ;
-    crm:P82b_end_of_the_end "2026-03-24T10:14:33+01:00"^^xsd:dateTime .
-
-<classificatorystatus/0000b5716da804138d730e6e937a184144c7ff10/confidence> a crm:E54_Dimension ;
-    crm:P90_has_value 9.973e-01 .
-
-<https://resource.gta.arch.ethz.ch/digitalobject/286326> a crmdig:D1_Digital_Object .
-
-classification_type:machine-produced-document a crm:E55_Type ;
-    rdfs:label "machine-produced document" .
-```
-
-Note how `model` and `input` both became `crmdig:L10_had_input`, and how `classified_as` became `crm:P2_has_type` on the step but `aaao:ZP12_ascribes_classification` on the status.
-
----
-
 ## Checklist
 
-- [ ] The base IRI is the project's configured one; every IRI follows the entity and child-node templates.
-- [ ] IRIs are deterministic: slugs for named entities, documented key hashes (or a proven-unique existing hash) for statuses.
+- [ ] The base IRI is the project's configured one; every IRI follows the templates in [`common.md`](common.md).
+- [ ] IRIs are deterministic: slugs for named entities, documented key hashes (or a proven-unique existing hash, [`status-ids.md`](status-ids.md)) for statuses.
 - [ ] Contexts are listed in order; every JSON-LD key is defined (no silently dropped terms).
 - [ ] Non-ZE4 statuses don't use `has_target`.
 - [ ] No `file://` IRIs; targets use authoritative Digital Object URIs.

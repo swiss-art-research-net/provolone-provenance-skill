@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check the recipe examples in examples/recipes/ against the SHACL shapes.
 
-Offline and deterministic: the JSON-LD contexts are the pinned copies in
-`scripts/contexts/`, and the class hierarchy is `scripts/data/subclass-axioms.ttl`.
+Offline and deterministic: loading and context pinning come from validate.py (copies in
+`scripts/contexts/`), and the class hierarchy is `scripts/data/subclass-axioms.ttl`.
 
 For every entry of `examples/recipes/manifest.json` the script checks that
 
@@ -17,7 +17,17 @@ For every entry of `examples/recipes/manifest.json` the script checks that
         violation disappears, for instance because a Pletka issue was fixed, the
         check fails so that the entry gets removed;
       - `pending`: not validated; the `replacement` file must conform;
-  * the `anchor` exists as a heading in `references/creation.md`.
+  * the `anchor` is a heading in a file under `references/`, and that file links the example.
+
+It also builds `examples/build/pipeline.yml` with `build_provenance.py` and checks that
+the JSON-LD conforms, that the shapes for the project, software, digital objects,
+services and prediction steps apply to it, and that JSON-LD, Turtle and TriG come out
+byte-identical under different hash seeds.
+
+Finally it checks the documentation: every relative link in SKILL.md, README.md and
+`references/` points to an existing file and heading, each file in `references/steps/`
+and `references/statuses/` stays within `FILE_BUDGET` characters (about 2k tokens), and the
+rows that the step files share (the common core) say the same thing in every file.
 
     python scripts/check_examples.py            # all examples
     python scripts/check_examples.py project    # only manifest entries whose file name contains "project"
@@ -27,45 +37,41 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
-
-from pyshacl import validate
-from rdflib import RDF, RDFS, Graph, Namespace, URIRef
 
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
-from validate import DEFAULT_SHAPES_DIR, load_shapes  # noqa: E402
+from validate import AXIOMS, DEFAULT_SHAPES_DIR, load_json_ld, load_shapes  # noqa: E402
+from pyshacl import validate  # noqa: E402  (validate.py exits with an install hint if missing)
+from rdflib import RDF, RDFS, Graph, Namespace, URIRef  # noqa: E402
 
 SKILL_ROOT = SCRIPTS.parent
 EXAMPLES_DIR = SKILL_ROOT / "examples" / "recipes"
 MANIFEST = EXAMPLES_DIR / "manifest.json"
-CREATION_MD = SKILL_ROOT / "references" / "creation.md"
-AXIOMS = SCRIPTS / "data" / "subclass-axioms.ttl"
+BUILD_EXAMPLE = SKILL_ROOT / "examples" / "build" / "pipeline.yml"
+BUILD_SHAPES = ["PROM.15", "PROM.7", "PROM.17", "PROM.1", "PROM.4"]
+REFERENCES = SKILL_ROOT / "references"
+DOCS_TO_LINK_CHECK = [SKILL_ROOT / "SKILL.md", SKILL_ROOT.parent / "README.md"]
+FILE_BUDGET = 9000
+CORE_ROWS = {
+    "Name", "Description", "Type", "Task (optional)", "Timestamp begin / end", "Part of project",
+    "Dependency (the subsequent step)", "Input / output / log file", "Code (software)", "Service or API", "Annotator",
+}
+LOOSE_ROWS = {"Description", "Type"}  # the Required or value cell differs per step; the mapping cells must not
 SH = Namespace("http://www.w3.org/ns/shacl#")
 
-PINNED_CONTEXTS = {
-    "https://linked.art/ns/v1/linked-art.json": SCRIPTS / "contexts" / "linked-art.json",
-    "https://docs.swissartresearch.net/ordea-report/provolone-context.jsonld": SCRIPTS / "contexts" / "provolone-context.jsonld",
-}
 STATUSES = {"validated", "skeleton", "pending"}
 EXPECTATIONS = {"conforms", "known_violations", "pending"}
 
 
 def load_example(path: Path) -> Graph:
-    document = json.loads(path.read_text(encoding="utf-8"))
-    context = document["@context"]
-    inlined = []
-    for item in context if isinstance(context, list) else [context]:
-        if isinstance(item, str):
-            if item not in PINNED_CONTEXTS:
-                raise ValueError(f"{path.name}: context {item} is not pinned in scripts/contexts/")
-            item = json.loads(PINNED_CONTEXTS[item].read_text(encoding="utf-8"))["@context"]
-        inlined.append(item)
-    document["@context"] = inlined
-    return Graph().parse(data=json.dumps(document), format="json-ld")
+    return load_json_ld(path, strict=True)
 
 
 def shape_id(iri: URIRef) -> str:
@@ -147,6 +153,97 @@ def check_entry(entry: dict, shapes: Graph, ontology: Graph) -> list[str]:
     return problems
 
 
+def check_builder(shapes: Graph, ontology: Graph) -> list[str]:
+    """Build the example YAML: conforming, shapes applied, and byte-identical across runs."""
+    if not BUILD_EXAMPLE.exists():
+        return ["examples/build/pipeline.yml is missing"]
+    problems: list[str] = []
+    script = SCRIPTS / "build_provenance.py"
+    outputs: dict[str, list[str]] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for fmt in ("jsonld", "turtle", "trig"):
+            for seed in ("1", "2"):
+                target = Path(tmp) / f"{fmt}-{seed}"
+                run = subprocess.run(
+                    [sys.executable, str(script), str(BUILD_EXAMPLE), "-o", str(target), "--format", fmt],
+                    capture_output=True, text=True, env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONDONTWRITEBYTECODE": "1"},
+                )
+                if run.returncode != 0:
+                    return [f"build_provenance.py --format {fmt} failed: {run.stderr.strip()}"]
+                outputs.setdefault(fmt, []).append(target.read_text(encoding="utf-8"))
+            if outputs[fmt][0] != outputs[fmt][1]:
+                problems.append(f"{fmt} output differs between two runs (not deterministic)")
+        jsonld = Path(tmp) / "pipeline.jsonld"
+        jsonld.write_text(outputs["jsonld"][0], encoding="utf-8")
+        data = load_example(jsonld)
+    for wanted in BUILD_SHAPES:
+        if not applied_nodes(shapes, ontology, data, wanted):
+            problems.append(f"shape {wanted} does not apply to the built example: a pass would be vacuous")
+    for shape, component in sorted(run_validation(data, shapes, ontology)):
+        problems.append(f"unexpected violation {shape} / {component}")
+    return problems
+
+
+def github_slug(heading: str) -> str:
+    text = heading.replace("`", "").strip().lower()
+    return re.sub(r"\s", "-", re.sub(r"[^\w\s-]", "", text))
+
+
+def github_headings(path: Path) -> set[str]:
+    headings, fenced = set(), False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        elif not fenced and (match := re.match(r"^#{1,6}\s+(.*?)\s*$", line)):
+            headings.add(github_slug(match.group(1)))
+    return headings
+
+
+def check_documentation() -> list[str]:
+    """Links resolve, files stay small, and the shared step rows agree."""
+    problems: list[str] = []
+    files = [*DOCS_TO_LINK_CHECK, *sorted(REFERENCES.rglob("*.md"))]
+    headings: dict[Path, set[str]] = {}
+    for path in files:
+        fenced = False
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith("```"):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
+            for target in re.findall(r"\]\(([^)\s]+)\)", re.sub(r"`[^`]*`", "", line)):
+                if re.match(r"^[a-z]+:", target):
+                    continue
+                name, _, fragment = target.partition("#")
+                resolved = (path.parent / name).resolve() if name else path
+                where = f"{path.relative_to(SKILL_ROOT.parent)}:{number}"
+                if not resolved.exists():
+                    problems.append(f"{where}: link to {target} does not exist")
+                elif fragment and resolved.suffix == ".md":
+                    if resolved not in headings:
+                        headings[resolved] = github_headings(resolved)
+                    if fragment not in headings[resolved]:
+                        problems.append(f"{where}: {target} is not a heading in {resolved.name}")
+    for folder in ("steps", "statuses"):
+        for path in sorted((REFERENCES / folder).glob("*.md")):
+            size = len(path.read_text(encoding="utf-8"))
+            if size > FILE_BUDGET:
+                problems.append(f"references/{folder}/{path.name} has {size} characters; keep each file under {FILE_BUDGET} (about 2k tokens)")
+    shared: dict[str, dict[tuple, list[str]]] = {}
+    for path in sorted((REFERENCES / "steps").glob("*.md")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if line.startswith("|") and len(cells) == 4 and cells[0] in CORE_ROWS:
+                key = tuple(cells[1:2] if cells[0] in LOOSE_ROWS else cells[1:3])
+                shared.setdefault(cells[0], {}).setdefault(key, []).append(path.name)
+    for label, variants in shared.items():
+        if len(variants) > 1:
+            listing = "; ".join(f"{', '.join(files)}: {' / '.join(key)}" for key, files in variants.items())
+            problems.append(f"the step row '{label}' differs between step files ({listing})")
+    return problems
+
+
 def check_manifest_structure(manifest: dict) -> list[str]:
     problems = []
     listed = set()
@@ -163,13 +260,13 @@ def check_manifest_structure(manifest: dict) -> list[str]:
     for path in EXAMPLES_DIR.rglob("*.jsonld"):
         if str(path.relative_to(EXAMPLES_DIR)) not in listed:
             problems.append(f"{path.relative_to(EXAMPLES_DIR)} is not listed in manifest.json")
-    if CREATION_MD.exists():
-        headings = {re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()).strip("-") for m in re.finditer(r"^#{2,4}\s+(.*?)\s*$", CREATION_MD.read_text(encoding="utf-8"), re.M)}
-        for entry in manifest["examples"]:
-            if entry["anchor"] not in headings:
-                problems.append(f"{entry['file']}: anchor #{entry['anchor']} is not a heading in references/creation.md")
-    else:
-        problems.append("references/creation.md is missing")
+    docs = {path: github_headings(path) for path in sorted(REFERENCES.rglob("*.md"))}
+    for entry in manifest["examples"]:
+        owners = [path for path, headings in docs.items() if entry["anchor"] in headings]
+        if not owners:
+            problems.append(f"{entry['file']}: anchor #{entry['anchor']} is not a heading in any file under references/")
+        elif not any(f"examples/recipes/{entry['file']}" in path.read_text(encoding="utf-8") for path in owners):
+            problems.append(f"{entry['file']}: the file with the heading #{entry['anchor']} does not link the example")
     return problems
 
 
@@ -198,6 +295,24 @@ def main() -> int:
                 print(f"       {problem}")
         else:
             print(f"ok   {entry['file']} ({outcome}; {entry['status']})")
+    if not args.only or any(token in "build/pipeline.yml" for token in args.only):
+        problems = check_builder(shapes, ontology)
+        if problems:
+            failures += 1
+            print("FAIL examples/build/pipeline.yml (built with build_provenance.py)")
+            for problem in problems:
+                print(f"       {problem}")
+        else:
+            print("ok   examples/build/pipeline.yml (built with build_provenance.py; conforms; deterministic)")
+    if not args.only:
+        problems = check_documentation()
+        if problems:
+            failures += 1
+            print("FAIL documentation")
+            for problem in problems:
+                print(f"       {problem}")
+        else:
+            print("ok   documentation (links, file sizes, shared step rows)")
     print(f"\n{failures} failing check(s)")
     return 1 if failures else 0
 

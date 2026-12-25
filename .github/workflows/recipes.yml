@@ -4,15 +4,19 @@ on:
   push:
     paths:
       - "provolone-provenance/examples/recipes/**"
+      - "provolone-provenance/examples/build/**"
       - "provolone-provenance/shapes/**"
-      - "provolone-provenance/references/creation.md"
+      - "provolone-provenance/references/**"
+      - "provolone-provenance/SKILL.md"
       - "provolone-provenance/scripts/**"
       - ".github/workflows/recipes.yml"
   pull_request:
     paths:
       - "provolone-provenance/examples/recipes/**"
+      - "provolone-provenance/examples/build/**"
       - "provolone-provenance/shapes/**"
-      - "provolone-provenance/references/creation.md"
+      - "provolone-provenance/references/**"
+      - "provolone-provenance/SKILL.md"
       - "provolone-provenance/scripts/**"
       - ".github/workflows/recipes.yml"
   schedule:
