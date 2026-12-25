@@ -80,7 +80,7 @@ When validation fails:
 
 1. Read `sh:resultMessage` and `sh:resultPath` for each `sh:ValidationResult`.
 2. Map the path back to the JSON-LD field via the PROVOLONE context (e.g. `aaao:ZP11_has_classificatory_subject` → `has_target`).
-3. Fix the data to match the template in `creation.md`, not by weakening the shape unless the shape is wrong.
+3. Fix the data to match the template in the step, status or entity file ([`coverage.md`](coverage.md)), not by weakening the shape unless the shape is wrong.
 4. Re-run validation until clean.
 
 ### Common violations
@@ -163,4 +163,4 @@ Also check, outside SPARQL or by hand:
 - Step time-spans follow dependency order (e.g. training ends before prediction begins).
 - Every local `D1_Digital_Object` / `D14_Software` has a URL identifier, or is a listed exception.
 - Every URL returns HTTP 200; mark bot-protected hosts (e.g. Roboflow) for a manual browser check.
-- IRIs match the project URI templates in `output.md`.
+- IRIs match the project URI templates in [`common.md`](common.md).

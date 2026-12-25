@@ -9,7 +9,7 @@ Use this questionnaire before generating any PROVOLONE metadata. It collects the
 3. **Ask everything at once.** Collect every open decision into a single message, as described in [Ask everything at once](#ask-everything-at-once). Do not ask in several rounds, and do not start Phase 2 while a decision is open.
 4. **Write the answers to the questionnaire file immediately** (`provenance/pipeline_provenance_questionnaire.md` in the user's project), then continue. An answer that exists only in the conversation is lost on the next context reset. **Phase 1 is complete only when this file exists on disk**; also create `provenance/PROGRESS.md` ([template](#progress-file-template)).
 5. **Map each step** to a PROVOLONE step type and event class (`D7` vs `ZE17`) using the table in [Step type mapping](#step-type-mapping).
-6. **Carry forward** the checklist at the end into Phase 2 (`creation.md`).
+6. **Carry forward** the checklist at the end into Phase 2 ([`coverage.md`](coverage.md)).
 
 ## Ask everything at once
 
@@ -22,7 +22,7 @@ Questions that arrive one at a time over hours waste the user's time, and answer
 | Vocabularies | Own vocabularies, taxonomies or tagsets, and which slots they cover (step types, task types, class labels, service types)? Otherwise "SARI for all slots". | section 3 |
 | Base IRI | The base IRI and prefix for entity IRIs: the one found in the project (offer it), the example namespace for drafts, or a new one? | section 2 |
 | Actors and roles | Which people or institutions took part, in which role? | section 4 |
-| Score typing | **Only if scores will be modelled:** which concept types the score `Dimension` (the SARI score concept, another vocabulary, or untyped)? See [`creation.md`](creation.md#score-type). | section 3 |
+| Score typing | **Only if scores will be modelled:** which concept types the score `Dimension` (the SARI score concept, another vocabulary, or untyped)? See [`known-deviations.md`](known-deviations.md#score-type). | section 3 |
 
 Add anything else that the inspection could not settle and that blocks a later step (for example a missing timestamp source). If a new decision turns up later, note it in the questionnaire under "Open questions" and ask it together with the next one; do not interrupt for single questions.
 
@@ -242,7 +242,7 @@ Maps to Layer 3 — status instances (`ZE4`, `ZE12`, `ZE14`, `ZE60`).
 
 ## Step type mapping
 
-Use this when filling section 6A and deciding which `creation.md` template to open.
+Use this when filling section 6A and deciding which [step file](coverage.md#coverage) to open.
 
 | Questionnaire step type | `provoc:` concept | Event class | Propositional output? |
 | --- | --- | --- | --- |
@@ -264,7 +264,7 @@ Use this when filling section 6A and deciding which `creation.md` template to op
 | Geo-referencing | `ZE60` Evental Locative Status |
 | Colour-scheme extraction | `ZE4` or attribute assignment pattern (see ORDEA recipes) |
 
-These tables map the questionnaire to PROVOLONE classes. Which of them have a template and a validated example is listed once, in the [coverage table](creation.md#coverage). Geo-referencing and colour-scheme extraction have no recipe yet.
+These tables map the questionnaire to PROVOLONE classes. Which of them have a template and a validated example is listed once, in the [coverage table](coverage.md#coverage). Geo-referencing and colour-scheme extraction have no recipe yet.
 
 **Step or pipeline type not in these tables or not covered by the coverage table?** Tell the user it is not covered by the reference examples, ask for their own vocabulary for any missing concept, and follow [Undocumented pipelines and steps](../SKILL.md#undocumented-pipelines-and-steps) in `SKILL.md`: model the step, its inputs/outputs, software, actors and timing, but no new status class for the output.
 
@@ -291,7 +291,7 @@ Before moving to Phase 2, confirm:
 
 **Sample sentence for partial coverage** (adapt it, but always say it before generating anything): "Your step runs named entity recognition. The skill models it as a prediction step with the task concept *Named Entity Recognition* and the Ekistics tag concepts, but it has no template or status class for the extracted entities themselves. The provenance will therefore describe the process, its inputs and its output file, not the meaning of each entity found. Is that acceptable?"
 
-Then open **`references/creation.md`** for the matching templates.
+Then open **`references/coverage.md`** and, from its table, the one file for each step type and status you need.
 
 ---
 
