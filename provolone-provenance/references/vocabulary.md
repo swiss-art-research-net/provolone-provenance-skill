@@ -4,7 +4,7 @@
 
 - **Source:** SPARQL endpoint <https://vocabulary.swissartresearch.net/sparql>
 - **Scheme:** <https://vocabulary.swissartresearch.net/provolone>
-- **Generated:** 2026-10-28
+- **Generated:** 2026-12-25
 - **Concepts:** 36
 
 Copy IRIs exactly as listed. Do not derive IRIs from labels: some concepts use opaque identifiers. If no concept fits, ask the user instead of minting one.
@@ -43,7 +43,7 @@ Copy IRIs exactly as listed. Do not derive IRIs from labels: some concepts use o
 
 ## Tasks
 
-**Use:** Task type. Describes what a `DigitalReading` does (e.g. Image Classification). Check the ORDEA recipes for the property to use.
+**Use:** Task type. Describes what a pipeline step does (e.g. Named Entity Recognition). Use as a second `classified_as` (`crm:P2_has_type`) on the step, next to its step type.
 
 | Label | IRI | Parent | Definition | Notes |
 | --- | --- | --- | --- | --- |

@@ -146,9 +146,15 @@ The [coverage table](references/creation.md#coverage) in `references/creation.md
 
 1. **Tell the user** that the pipeline or step is not covered by the reference examples, before generating anything.
 2. **Missing concepts:** if the step type, task type, score type, class label or service type is not in `references/vocabulary.md`, tell the user and ask for IRIs from their own controlled vocabulary (capture-intent section 3). Never mint one.
-3. **Model the step itself:** choose `D7` or `ZE17` with the key decision rule above and `classified_as` the best-fitting concept the user confirms. Then fill in what does not depend on the kind of output: `Project`, inputs and outputs (`DigitalObject`), `Software` / `Service`, agents, `timespan`, URLs and step links, using the same templates as for documented steps.
+3. **Model the step itself:** choose `D7` or `ZE17` with the key decision rule above and `classified_as` the best-fitting step type the user confirms, plus a second `classified_as` with the task concept when the vocabulary has one. Running a pretrained model is `provoc:Prediction` / `ZE17`, even without a documented training step. Then fill in what does not depend on the kind of output: `Project`, inputs and outputs (`DigitalObject`), `Software` / `Service`, agents, `timespan`, URLs and step links, using the same templates as for documented steps.
 4. **Leave out new semantic modelling:** do not invent a `ZE4` / `ZE12` / `ZE14` / `ZE60`-style status, nor reuse one for a proposition it was not designed for. Describe the output in the step's description and as an output `DigitalObject` instead.
-5. **Say the coverage is partial:** state in the reply (and in the step's description if the user agrees) that the provenance graph describes the process but not the meaning of its output. Validation (Phase 4) will not check the omitted parts.
+5. **Say the coverage is partial** (Phase 1 checklist item, sample sentence in `capture-intent.md`): state in the reply (and in the step's description if the user agrees) that the provenance graph describes the process but not the meaning of its output. Validation (Phase 4) will not check the omitted parts.
+
+**Example: named entity recognition (NER).**
+
+- *Exists:* the step model (a `provoc:Prediction` step, `ZE17`, with inputs, outputs, software and time-span), the task concept `provoc:NamedEntityRecognition` (second `classified_as`; also `provoc:EntityReconciliation`, `provoc:EntityLinking`) and tag concepts such as the Ekistics NER tagset (`LOC`, `MISC`, `ORG`, `PER`).
+- *Does not exist:* a template, a shape and a status class for the extracted entities. Do not model them as `ZE4` classifications; list them in an output `DigitalObject`.
+- Do not waver between Labelling and Prediction: running a pretrained model is a Prediction step; Labelling is manual annotation.
 
 ---
 

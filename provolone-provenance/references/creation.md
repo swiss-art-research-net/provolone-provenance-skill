@@ -125,6 +125,7 @@ No example and no dedicated shape. These fields are shared by all step shapes (P
 | Name | LAF.6 | `identified_by` (`Name`) | ★ |
 | Description | LAF.15 | `referred_to_by` | ★ for labelling, training, prediction; not in the shapes for transformation and analysis |
 | Type | LAF.11 | `classified_as` (`provoc:` step type) | |
+| Task (optional) | | a **second** `classified_as` value: a task concept from the SARI `Tasks` branch (e.g. `provoc:NamedEntityRecognition`) or the user's task vocabulary | |
 | Timestamp begin / end | LAF.25 / LAF.26 | `timespan` → `begin_of_the_begin` / `end_of_the_end` | |
 | Part of project | LAF.42 | `part_of` | |
 | Dependency (the subsequent step) | PROF.3 | `has_dependency` | |
@@ -146,6 +147,8 @@ Shape PROM.2, class `ZE17`, type `provoc:Labelling`. Example: [`labelling-step.j
 Shape PROM.3, type `provoc:Training`. The recipe types it `DigitalReading`; the shape targets `crmdig:D7_Digital_Machine_Event`. Prefer `D7` when the step only fits parameters (see `capture-intent.md`, step type mapping). Example: [`model-training-step.jsonld`](../examples/recipes/model-training-step.jsonld). Input is the training data, output the model, `code` the training software. Name ★, Description ★.
 
 ### Prediction step
+
+Running a pretrained model is a prediction step (`provoc:Prediction`, `ZE17`) even when no training step is documented: describe the model as an input and leave the training step out. Name what the step does with a second `classified_as`: its task concept (see the Task row above); the shape allows several types. Do not use the step-type concept for this, and do not use a task concept in place of the step type.
 
 Shape PROM.4, class `ZE17`, type `provoc:Prediction`. Example: [`prediction-step.jsonld`](../examples/recipes/prediction-step.jsonld). The model and the input data are both `crmdig:L10_had_input` in the RDF and cannot be told apart by the shape ([pletka#4](https://github.com/swiss-art-research-net/pletka/issues/4)): type or describe the model node. `output` holds the predictions; the statuses it produced link back with `is_produced_by`. Name ★, Description ★.
 

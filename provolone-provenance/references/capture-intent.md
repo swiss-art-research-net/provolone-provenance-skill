@@ -83,7 +83,7 @@ Record the outcome per slot:
 | Slot | Vocabulary | Lookup table |
 | --- | --- | --- |
 | Step types | SARI PROVOLONE | skill `references/vocabulary.md` |
-| Task types | … | … |
+| Task types (second `classified_as` on the step) | … | … |
 | Score types | … | … |
 | Class labels | … | … |
 | Service types | … | … |
@@ -138,11 +138,14 @@ Repeat this block **once per step** in the pipeline. Copy the block for each ste
 | --- | --- |
 | Step name | `_label`, step IRI |
 | Step type | `classified_as` → `provoc:Labelling`, `provoc:Training`, `provoc:Prediction`, `provoc:Transformation`, … |
+| Task type (optional) | a second `classified_as` → a concept of the task vocabulary, e.g. `provoc:NamedEntityRecognition` |
 | Short description | `referred_to_by` → `LinguisticObject` |
 | Event class | `DigitalReading` (`ZE17`) or `DigitalMachineEvent` (`D7`) — see [Step type mapping](#step-type-mapping) |
 
 - What is the **step name**?
 - What is the **step type**? (Labelling / ModelTraining / Prediction / DataTransformation / DataAnalysis)
+- What **task** does the step perform (named entity recognition, image classification, …)? Take the concept from the task vocabulary (section 3); it is added as a second `classified_as`, next to the step type.
+- Is the model **pretrained** (no training step documented)? That is still a Prediction step.
 - What is the **short human-readable description**?
 
 #### B. Time and context
@@ -284,7 +287,9 @@ Before moving to Phase 2, confirm:
 - [ ] Prediction steps have a section 7 block (status class, scope, target IRI strategy)
 - [ ] Output format(s) chosen by the user (JSON-LD, Turtle, TriG, RDF/XML) and validation requirement are decided
 - [ ] IRI strategy is decided (existing vs to be minted)
-- [ ] Steps or outputs not covered by the reference examples are flagged to the user, with partial coverage acknowledged
+- [ ] **Partial coverage was said to the user** for every step or output the skill does not fully cover (see the sample sentence below), and the reply is recorded in the questionnaire
+
+**Sample sentence for partial coverage** (adapt it, but always say it before generating anything): "Your step runs named entity recognition. The skill models it as a prediction step with the task concept *Named Entity Recognition* and the Ekistics tag concepts, but it has no template or status class for the extracted entities themselves. The provenance will therefore describe the process, its inputs and its output file, not the meaning of each entity found. Is that acceptable?"
 
 Then open **`references/creation.md`** for the matching templates.
 

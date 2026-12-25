@@ -43,8 +43,8 @@ SARI_ROLES = {
         "(`DigitalReading` / `DigitalMachineEvent`)."
     ),
     _SARI + "Tasks": (
-        "Task type. Describes what a `DigitalReading` does (e.g. Image Classification). "
-        "Check the ORDEA recipes for the property to use."
+        "Task type. Describes what a pipeline step does (e.g. Named Entity Recognition). "
+        "Use as a second `classified_as` (`crm:P2_has_type`) on the step, next to its step type."
     ),
     _SARI + "Measurements": (
         "Score type. Use as `classified_as` on the `Dimension` (E54) that holds "
